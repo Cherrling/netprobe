@@ -1,8 +1,9 @@
 # Persistence and delivery
 
 The Linux `internal/spool` queue is implemented and tested independently.
-The native ClickHouse writer, batch encoding and engine-to-spool integration are
-not implemented yet. The CLI still cannot run a durable monitoring pipeline.
+The native ClickHouse writer is also tested independently; batch encoding and
+engine-to-spool integration are not implemented yet. The CLI still cannot run a
+durable monitoring pipeline.
 This document distinguishes the queue's verified behavior from intended delivery.
 
 ## Durable boundary
@@ -28,8 +29,9 @@ The intended writer order is persist → INSERT → acknowledged success → Ack
 Ack removes only the oldest identified batch and syncs the directory. An old
 acknowledgement cannot remove a different batch. If overflow evicted an in-flight
 batch, its later Ack returns ErrNotFound. A successful INSERT whose acknowledgement
-is lost must replay the same batch ID. Database deduplication is still unverified;
-this queue alone does not establish exactly-once delivery.
+is lost must replay the same batch ID. Native token-window and logical record deduplication are tested separately in
+[database.md](database.md); this queue alone does not establish exactly-once
+delivery or an end-to-end replay protocol.
 
 ## Bounds and overflow
 
@@ -124,8 +126,10 @@ acknowledgements, both overflow policies, accounting, concurrent producer/consum
 SIGKILL after acknowledged append, real partial writes under RLIMIT_FSIZE, actual
 ENOSPC, injected directory-sync descriptor failure, truncation, checksum/header
 damage, unexpected files, symlinks, FIFOs and hard links. Linux arm64 test
-compilation passed but was not executed. Native INSERT outages, lost database ACK,
-multi-node replay, TLS and power-cut recovery remain unverified.
+compilation passed but was not executed. Native writer TLS and concurrent clients
+are tested separately in database.md.
+INSERT outages, lost database ACK, spool-backed multi-node replay and power-cut
+recovery remain unverified.
 
 A short ext4-backed local-disk benchmark ran three repetitions per payload size,
 including one file sync, two directory syncs and acknowledged deletion per

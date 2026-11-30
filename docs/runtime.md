@@ -3,9 +3,9 @@
 `internal/engine.Run` now executes the scheduler, DNS cache, TCP/ICMP backends and
 collector together. It accepts a validated configuration, context, structured
 logger and a buffered `model.Record` output channel. The caller owns channel
-closure after Run returns. The CLI remains `check`/`version` until the native
-ClickHouse writer and durable spool are connected; this component is not yet a
-deployable standalone monitoring service.
+closure after Run returns. The native writer and disk queue have separate
+integration tests. The CLI remains `check`/`version` until those components are
+connected; this component is not yet a deployable standalone monitoring service.
 
 ## Scheduling and admission
 

@@ -65,3 +65,13 @@ The self-contained Docker script also completed all twenty variants with
 `bash benchmark/scripts/local.sh -nodes 1 -targets 2 -windows 4`, retained its
 results under `/tmp/netprobe-benchmark.HzKlEJ`, and removed its own container.
 This tiny run checks the reproduction workflow, not compression performance.
+
+## Native candidate follow-up
+
+The newer native writer now has fixture-level correctness tests on ClickHouse
+26.8.51.4 and the original 24.8.14.39 baseline. See `docs/database.md` and
+`benchmark/evidence/native/`. Those tests cover exact timing/identity arrays,
+TLS, weighted counters, concurrent clients, token-window expiration and
+ReplacingMergeTree FINAL semantics with merges stopped. The expanded table
+includes fields missing from the original compression experiment; its storage
+cost and query overhead must be remeasured before production selection.

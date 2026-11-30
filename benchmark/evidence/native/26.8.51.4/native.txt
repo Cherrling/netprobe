@@ -1,0 +1,60 @@
+=== RUN   TestNativeIntegration
+    integration_test.go:40: ClickHouse 26.8.51.4
+    integration_test.go:132: verified weighted counts={Planned:39 Sent:27 OK:12 NetworkFailure:6 ServiceFailure:9 ProbeError:9 NotSent:3 Cancelled:6}, successful RTT sum=3711 us, compact missing slots=3000000
+    integration_test.go:170: expired token raw rows=28, deduplicated rows=18
+    integration_test.go:205: async replay raw rows=29, deduplicated rows=19
+=== RUN   TestNativeIntegration/auth_and_tls_rejection
+=== RUN   TestNativeIntegration/endpoint_failover_and_implicit_tls_name
+=== RUN   TestNativeIntegration/insert_only_account
+--- PASS: TestNativeIntegration (0.77s)
+    --- PASS: TestNativeIntegration/auth_and_tls_rejection (0.10s)
+    --- PASS: TestNativeIntegration/endpoint_failover_and_implicit_tls_name (0.02s)
+    --- PASS: TestNativeIntegration/insert_only_account (0.10s)
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint/native_timeout
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint/parent_deadline
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint/tls_timeout
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint/bad_handshake
+--- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint (0.13s)
+    --- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint/native_timeout (0.05s)
+    --- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint/parent_deadline (0.02s)
+    --- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint/tls_timeout (0.05s)
+    --- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint/bad_handshake (0.00s)
+=== RUN   TestRowMapping
+--- PASS: TestRowMapping (0.00s)
+=== RUN   TestRejectInvalidRecords
+=== RUN   TestRejectInvalidRecords/negative_delay
+=== RUN   TestRejectInvalidRecords/node
+=== RUN   TestRejectInvalidRecords/before_epoch
+=== RUN   TestRejectInvalidRecords/far_future
+=== RUN   TestRejectInvalidRecords/status
+=== RUN   TestRejectInvalidRecords/unsent_ok
+=== RUN   TestRejectInvalidRecords/sequence_overflow
+=== RUN   TestRejectInvalidRecords/gap_overlap
+=== RUN   TestRejectInvalidRecords/identity
+=== RUN   TestRejectInvalidRecords/window_id
+=== RUN   TestRejectInvalidRecords/wrong_ip
+=== RUN   TestRejectInvalidRecords/order
+=== RUN   TestRejectInvalidRecords/epoch
+=== RUN   TestRejectInvalidRecords/window
+--- PASS: TestRejectInvalidRecords (0.01s)
+    --- PASS: TestRejectInvalidRecords/negative_delay (0.00s)
+    --- PASS: TestRejectInvalidRecords/node (0.00s)
+    --- PASS: TestRejectInvalidRecords/before_epoch (0.00s)
+    --- PASS: TestRejectInvalidRecords/far_future (0.00s)
+    --- PASS: TestRejectInvalidRecords/status (0.00s)
+    --- PASS: TestRejectInvalidRecords/unsent_ok (0.00s)
+    --- PASS: TestRejectInvalidRecords/sequence_overflow (0.00s)
+    --- PASS: TestRejectInvalidRecords/gap_overlap (0.00s)
+    --- PASS: TestRejectInvalidRecords/identity (0.00s)
+    --- PASS: TestRejectInvalidRecords/window_id (0.00s)
+    --- PASS: TestRejectInvalidRecords/wrong_ip (0.00s)
+    --- PASS: TestRejectInvalidRecords/order (0.00s)
+    --- PASS: TestRejectInvalidRecords/epoch (0.00s)
+    --- PASS: TestRejectInvalidRecords/window (0.00s)
+=== RUN   TestIdentifierTLSAndErrorRedaction
+--- PASS: TestIdentifierTLSAndErrorRedaction (0.00s)
+=== RUN   TestWriteValidationBeforeConnection
+--- PASS: TestWriteValidationBeforeConnection (0.00s)
+PASS
+ok  	netprobe/internal/storage/clickhouse	1.984s

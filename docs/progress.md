@@ -203,3 +203,33 @@ The queue is not connected to the runtime yet. Next work remains native
 ClickHouse batch encoding/writing, durable retry and schema/dedup experiments.
 Database outages, lost INSERT ACK, multi-node replay and TLS are not verified.
 Grafana, deployment, scale/soak and the full GOAL acceptance audit remain open.
+
+## Native writer and logical replay milestone
+
+Implemented the pinned official native Go driver, authenticated/TLS connections,
+bounded serialized batch writing, strict record-to-column validation, stable
+INSERT tokens, opt-in acknowledged async INSERT and explicit migration SQL output
+as a library function. Normal writing issues no DDL. The candidate event table
+retains window arrays, compact missing ranges and clock events, with stable
+record identity for logical deduplication. It is not the final schema selection.
+
+Real ClickHouse 26.8.51.4 and baseline 24.8.14.39 tests passed with race
+instrumentation: three concurrent clients, complete fixture roundtrip including
+IPv4/IPv6, nanosecond timing and all statuses, wrong credentials/certificates,
+INSERT-only privileges, sync/async replay, expired token windows, endpoint
+failover and pooled reconnection. Weighted counts and RTT sums match Go reference
+totals even with physical duplicates and stopped merges. Raw evidence is in
+`benchmark/evidence/native/`; reproduce with `bash scripts/test-clickhouse.sh`.
+
+A blackhole test exposed the driver's initial handshake timeout/cleanup behavior.
+A cancellable tracked transport now enforces operation/parent deadlines and closes
+failed handshakes while preserving the driver's pooled socket health check.
+Unit/race tests verify 20–50 ms cancellation cases and server-observed closure.
+Full fmt, vet, ordinary/race checks and Linux arm64 cross-compilation passed from
+local storage; arm64 was not executed. Runtime dependency notices are retained.
+
+Native writing and the durable queue remain separate components. Next work is
+bounded batch encoding, engine/queue/writer integration and automatic recovery,
+followed by lost-ACK/server-restart fault tests. No end-to-end durability,
+exactly-once, production schema/compression, throughput, Grafana or deployment
+completion is claimed. All remaining GOAL acceptance gates still apply.
