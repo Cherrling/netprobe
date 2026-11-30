@@ -1,14 +1,14 @@
 # Probe timing and result semantics
 
 Status: the deterministic planner and result model are implemented and tested.
-The collector is implemented; the timer loop and persistence are still required;
-this document does not claim end-to-end probe execution.
+The collector and runtime timer loop are implemented; persistence remains open.
+See [runtime integration](runtime.md) for probe execution and shutdown tests.
 
 ## Planning
 
 `internal/scheduler.Planner` maintains one heap entry per target. `Next` exposes
-its next monotonic deadline; a future runtime loop will use a single timer and
-wake at least once per second to observe clock changes. `Poll(wall, elapsed, emit)`
+its next monotonic deadline; the runtime loop uses a single timer and
+wakes at least once per second to observe clock changes. `Poll(wall, elapsed, emit)`
 uses UTC wall time and monotonic elapsed time supplied by the caller. Production
 callers must derive elapsed from `now.Sub(start)` with monotonic `time.Time`s.
 No database connection, goroutine, per-packet timer or completion callback is

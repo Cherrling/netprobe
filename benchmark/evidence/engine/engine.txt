@@ -1,0 +1,13 @@
+=== RUN   TestTCPBothModesAndShutdown
+--- PASS: TestTCPBothModesAndShutdown (0.11s)
+=== RUN   TestBlockedOutputDoesNotBlockProbing
+--- PASS: TestBlockedOutputDoesNotBlockProbing (0.36s)
+=== RUN   TestCollectorExhaustionBecomesNotSent
+--- PASS: TestCollectorExhaustionBecomesNotSent (0.04s)
+=== RUN   TestInvalidOutputAndStartupFailure
+--- PASS: TestInvalidOutputAndStartupFailure (0.01s)
+=== RUN   TestICMPAndTCPTogether
+--- PASS: TestICMPAndTCPTogether (0.03s)
+=== RUN   TestActiveCancellationAndTargetIsolation
+--- PASS: TestActiveCancellationAndTargetIsolation (0.10s)
+PASS

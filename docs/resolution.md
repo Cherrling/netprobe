@@ -1,6 +1,6 @@
 # DNS refresh
 
-`internal/resolver.Cache` is implemented; application runtime wiring remains open.
+`internal/resolver.Cache` is implemented and wired into the [runtime engine](runtime.md).
 It accepts target hosts, a refresh interval, lookup timeout and a worker limit.
 The public constructor uses Go's context-aware resolver with `PreferGo` and
 `StrictErrors`, avoiding dependency on uncancellable libc resolver threads.

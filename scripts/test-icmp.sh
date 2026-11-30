@@ -37,4 +37,14 @@ for mode in ping raw; do
     --env NETPROBE_ICMP_MODE="$mode" --env NETPROBE_ICMP_INJECT=1 \
     --entrypoint /tests "$image" -test.v -test.run TestInjectedDestinationUnreachable | tee "$work/$mode-errors.txt"
 done
+# Exercise the complete scheduler/DNS/backend/collector loop with both transports.
+if [[ ${NETPROBE_RACE:-0} == 1 ]]; then
+  CGO_ENABLED=1 go test -race -c -o "$work/engine.test" ./internal/engine
+else
+  CGO_ENABLED=0 go test -c -o "$work/engine.test" ./internal/engine
+fi
+docker run --rm --network none --cap-drop ALL --user 65534:65534 \
+  --sysctl 'net.ipv4.ping_group_range=65534 65534' \
+  --mount "type=bind,src=$work/engine.test,dst=/tests,readonly" \
+  --env NETPROBE_ENGINE_ICMP=1 --entrypoint /tests "$image" -test.v | tee "$work/engine.txt"
 printf 'Retained validation evidence: %s\n' "$work"

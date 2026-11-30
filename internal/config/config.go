@@ -98,11 +98,14 @@ type Spool struct {
 	OverflowPolicy string `yaml:"overflow_policy"`
 }
 type Runtime struct {
-	MaxInflight     int      `yaml:"max_inflight"`
-	TCPMaxInflight  int      `yaml:"tcp_max_inflight"`
-	ShutdownTimeout Duration `yaml:"shutdown_timeout"`
-	DNSRefresh      Duration `yaml:"dns_refresh"`
-	ICMPMode        string   `yaml:"icmp_mode"`
+	MaxInflight        int      `yaml:"max_inflight"`
+	MaxBufferedSamples int      `yaml:"max_buffered_samples"`
+	TCPMaxInflight     int      `yaml:"tcp_max_inflight"`
+	ShutdownTimeout    Duration `yaml:"shutdown_timeout"`
+	DNSRefresh         Duration `yaml:"dns_refresh"`
+	DNSWorkers         int      `yaml:"dns_workers"`
+	DNSLookupTimeout   Duration `yaml:"dns_lookup_timeout"`
+	ICMPMode           string   `yaml:"icmp_mode"`
 }
 type Logging struct {
 	Level  string `yaml:"level"`
@@ -198,7 +201,7 @@ func Parse(r io.Reader, lookup func(string) (string, bool)) (*Config, error) {
 		ClickHouse: ClickHouse{Database: "netprobe", Username: "default", ConnectTimeout: Duration(5 * time.Second)},
 		Writer:     Writer{BatchSize: 1000, FlushInterval: Duration(5 * time.Second), WriteTimeout: Duration(10 * time.Second), BufferBatches: 8, WaitForAsyncInsert: true},
 		Spool:      Spool{Enabled: true, Directory: "/var/lib/netprobe/spool", MaxSize: 1 << 30, SegmentSize: 4 << 20, OverflowPolicy: "drop_oldest"},
-		Runtime:    Runtime{MaxInflight: 4096, TCPMaxInflight: 64, ShutdownTimeout: Duration(15 * time.Second), DNSRefresh: Duration(time.Minute), ICMPMode: "ping"},
+		Runtime:    Runtime{MaxInflight: 4096, MaxBufferedSamples: 262144, TCPMaxInflight: 64, ShutdownTimeout: Duration(15 * time.Second), DNSRefresh: Duration(time.Minute), DNSWorkers: 4, DNSLookupTimeout: Duration(5 * time.Second), ICMPMode: "ping"},
 		Logging:    Logging{Level: "info", Format: "json"},
 	}}
 	dec := yaml.NewDecoder(bytes.NewReader(b))
@@ -397,6 +400,12 @@ func validateSettings(s Settings) error {
 	if s.Runtime.MaxInflight < 1 || s.Runtime.MaxInflight > 65535 || s.Runtime.TCPMaxInflight < 1 || s.Runtime.TCPMaxInflight > s.Runtime.MaxInflight {
 		return errors.New("runtime requires 1 <= tcp_max_inflight <= max_inflight <= 65535")
 	}
+	if s.Runtime.MaxBufferedSamples < s.Runtime.MaxInflight || s.Runtime.MaxBufferedSamples > 1000000 {
+		return errors.New("runtime.max_buffered_samples must be between max_inflight and 1000000")
+	}
+	if s.Runtime.DNSWorkers < 1 || s.Runtime.DNSWorkers > 64 {
+		return errors.New("runtime.dns_workers must be in 1..64")
+	}
 	if s.Runtime.ICMPMode != "ping" && s.Runtime.ICMPMode != "raw" {
 		return errors.New("runtime.icmp_mode must be ping or raw")
 	}
@@ -410,6 +419,7 @@ func validateSettings(s Settings) error {
 		{"writer.write_timeout", s.Writer.WriteTimeout, 5 * time.Minute},
 		{"runtime.shutdown_timeout", s.Runtime.ShutdownTimeout, 5 * time.Minute},
 		{"runtime.dns_refresh", s.Runtime.DNSRefresh, 24 * time.Hour},
+		{"runtime.dns_lookup_timeout", s.Runtime.DNSLookupTimeout, time.Minute},
 	} {
 		if time.Duration(v.d) < time.Millisecond || time.Duration(v.d) > v.max {
 			return fmt.Errorf("%s outside supported range", v.name)

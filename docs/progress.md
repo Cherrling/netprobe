@@ -155,3 +155,26 @@ tests passed race checks after addition. See `docs/scheduling.md`.
 Next required work is the runtime loop and native ClickHouse/spool pipeline, with
 the remaining database experiments, dashboards, deployment and acceptance audit
 still open. The CLI is still check/version only.
+
+## Runtime integration milestone
+
+Implemented `internal/engine.Run`: one scheduling timer, bounded transport
+result receivers, global admission, DNS snapshots, collector reservations,
+nonblocking record output, aggregated loss diagnostics and graceful cancellation
+with real sent/unsent outcomes. Runtime configuration now bounds collector samples
+and DNS workers/timeouts. The record envelope carries windows, missing ranges and
+clock changes, with checked time bounds for loss accounting.
+
+Current-source formatting, vet, unit and race checks passed in the local copy.
+Six engine tests passed with race instrumentation in an isolated non-root
+container, including mixed TCP/ICMP IPv4/IPv6, blocked output, sample exhaustion,
+active cancellation and target isolation. The same script reran the existing six
+ICMP scenarios successfully. Raw engine logs and environment metadata are retained
+in `benchmark/evidence/engine/`; reproduce with
+`NETPROBE_RACE=1 bash scripts/test-icmp.sh`. Linux arm64 engine test compilation
+passed; that binary was not executed. See `docs/runtime.md`.
+
+Next required work is native ClickHouse writing and durable spool integration.
+Queued output is not durable, and overflow currently drops the newest in-memory
+record with explicit accounting. Storage experiments, Grafana, scale/soak tests,
+deployment and the full acceptance audit remain open. CLI remains check/version.

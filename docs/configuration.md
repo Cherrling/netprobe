@@ -1,8 +1,8 @@
 # Configuration
 
 Implementation status: the loader and `check`/`version` CLI are implemented.
-`run`, database migrations and probe execution are not yet available in this
-revision. A valid configuration does not prove network access or database rights.
+The runtime engine executes probes as a library; CLI `run` and database
+migrations are not yet available in this revision. A valid configuration does not prove network access or database rights.
 
 ```sh
 export CLICKHOUSE_PASSWORD='your-password'
@@ -91,11 +91,14 @@ used by each target. Up to 10,000 targets are accepted for controlled stress tes
   timeout, 60 s DNS refresh, `ping` ICMP sockets. Require
   `1 <= tcp_max_inflight <= max_inflight <= 65535`. `raw` ICMP is explicit.
   Shutdown timeout is 1 ms–5 min; DNS refresh is 1 ms–24 h.
+  `max_buffered_samples` defaults to 262,144, bounded between `max_inflight`
+  and 1,000,000. `dns_workers` defaults to 4 (1–64);
+  `dns_lookup_timeout` defaults to 5 s (1 ms–1 min).
   TCP uses one epoll loop; `tcp_max_inflight` bounds accepted operations including
   unconsumed results. There is no TCP worker-count setting.
 - Logging supports `debug`, `info`, `warn`, `error` and `json`/`text`, defaulting
   to `info` and `json`. No HTTP management or metrics listener is configured.
 
 The writer and runtime additions make bounded queues, operations, DNS refresh
-and socket mode explicit. No configuration key is a guarantee that the future
-runtime component already exists; consult the implementation ledger.
+and socket mode explicit. Writer and spool configuration will take effect once those components are
+implemented; consult the implementation ledger.
