@@ -83,8 +83,8 @@ func (b *Backend) TrySubmit(r probe.Request) error {
 	if err := r.Validate(); err != nil {
 		return err
 	}
-	if r.Port == 0 {
-		return errors.New("TCP requires a nonzero port")
+	if r.Port == 0 || r.PayloadSize != 0 {
+		return errors.New("TCP requires a nonzero port and no payload")
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()

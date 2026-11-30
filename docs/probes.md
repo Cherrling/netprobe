@@ -1,7 +1,7 @@
 # Probe backends
 
-Status: the Linux TCP Connect backend is implemented. ICMP, periodic DNS refresh
-and the runtime dispatch/collection loop are not yet implemented. The CLI still
+Status: the Linux TCP Connect and ICMP backends are implemented. Periodic DNS
+refresh and the runtime dispatch/collection loop are not yet implemented. The CLI still
 supports configuration checking and version output only.
 
 ## TCP Connect
@@ -104,3 +104,93 @@ go test -race ./internal/probe/tcp
 go test ./internal/probe/tcp -run '^$' -bench BenchmarkLoopbackConnect -benchmem -benchtime 300ms
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go test -c -o /tmp/netprobe-tcp-arm64.test ./internal/probe/tcp
 ```
+
+## Shared ICMP sockets
+
+The Linux backend now supports ICMP Echo over IPv4 and IPv6 with `ping` (datagram)
+and `raw` sockets. It opens at most one socket per enabled address family and uses
+one epoll goroutine, a deadline heap, bounded request/result buffers, and a reused
+send buffer. No external ping process, per-target socket, per-packet goroutine or
+per-packet Go timer is used. Accepted capacity remains reserved until results are
+consumed, matching the TCP contract. A successful `sendto` sets sent=true; a failed
+submission is a local error with no send timestamp. Shutdown cancels and retains
+all accepted operations without waiting for a result consumer.
+
+Every payload starts with a random 128-bit backend nonce and a non-reused 64-bit
+serial. The ICMP sequence is the serial's low 16 bits. Replies must match socket,
+actual source IP, identifier, sequence, nonce, serial and expected length. Ping
+mode obtains the kernel-assigned identifier from `getsockname`; raw mode uses an
+identifier selected from the nonce. Out-of-order replies use the serial map;
+completed/expired entries are removed, so duplicates and late packets cannot
+complete another task. Exhaustion of the 64-bit serial refuses further sends
+rather than reusing identities. IPv4 checksums are generated and verified;
+Linux ICMPv6 sockets handle the IPv6 pseudo-header checksum.
+
+The backend enables `IP_RECVERR`/`IPV6_RECVERR` and reads `MSG_ERRQUEUE`. It matches
+quoted Echo requests using the same nonce, serial and destination checks, with
+errors classified from Linux `sock_extended_err`. Destination Unreachable,
+Time Exceeded and IPv6 Packet Too Big map to UNREACHABLE when attributable to a
+sent request; local error-queue origins map to LOCAL_ERROR. Error queues are
+drained before new sends and stale socket errors cleared, so a socket error from
+another target is not charged as this target's network loss.
+
+**Short-quote limitation:** routers may quote only the original IP header and
+8-byte ICMP header. That contains no payload nonce. Such an error cannot be
+safely associated after sequence reuse or distinguished from a foreign request,
+so it is ignored diagnostically and the original probe can time out. This favors
+avoiding false attribution over reporting a guessed failure reason. The `Ignored`
+counter includes short quotes, foreign packets, malformed data, duplicates and
+late responses; raw mode also sees irrelevant Echo requests. It is not a loss
+counter. Full quoted requests have been verified through real kernel error queues
+in both modes and both families. Namespace routing/netem fault coverage is still
+incomplete.
+
+Direct Go `syscall` socket access was selected instead of adding x/net/icmp:
+the backend needs nonblocking epoll integration and Linux error-queue ancillary
+data to attribute errors on shared sockets. This is deliberately Linux-specific,
+with arm64 cross-compilation checked. The code does not open arbitrary protocols
+or provide a platform compatibility stub.
+
+## ICMP permissions and validation
+
+Prefer `runtime.icmp_mode: ping`. It needs the process group permitted by Linux
+`net.ipv4.ping_group_range`; it does not require root or `CAP_NET_RAW`. Raw mode
+requires `CAP_NET_RAW`, which can be assigned to a non-root service through
+systemd capabilities. The program never changes host sysctls, elevates itself,
+or silently falls back to raw mode. Select only the required address families;
+opening an unavailable requested family fails startup visibly.
+
+On this host, ping socket creation returned EACCES and raw creation returned
+EPERM. Host-only integration tests therefore explicitly skip. Actual network
+validation ran in disposable containers with `--network none`, exercising only
+loopback. The ping suite ran as UID/GID 65534 with all capabilities dropped and
+that container's ping group range set to 65534. Raw suites had only NET_RAW added.
+Sysctl changes were confined to each container network namespace.
+
+`NETPROBE_RACE=1 bash scripts/test-icmp.sh` passed six scenarios:
+
+- Non-root ping: IPv4, IPv6, IPv4-mapped addresses, concurrent requests and close.
+- Raw: the same basic socket tests.
+- Ping and raw with IPv4 Echo responses disabled: real timeout, cancellation of
+  a sent packet, and a simultaneous successful IPv6 target.
+- Ping and raw with both Echo families disabled: real injected IPv4/IPv6
+  Destination Unreachable errors, covering full and minimal quotes.
+
+The script sets `NETPROBE_ICMP_REQUIRED=1`, turning unavailable permissions into
+failures rather than silently skipping its selected network scenarios. Tests for
+mutually exclusive scenarios still show explicit skips; the complete matrix
+covers each scenario. The injector itself requires NET_RAW even when the backend
+under test uses a ping socket. All test containers are removed automatically.
+
+Raw logs, exact image ID and toolchain/kernel information are retained in
+[`benchmark/evidence/icmp/`](../benchmark/evidence/icmp/). Host unit tests validate
+sequence wrap, out-of-order/duplicate/late responses, wrong source/socket/ID/nonce,
+checksums, control-message parsing and malformed/short packets. Packet parsing
+fuzzing passed 1,122,395 executions in a 10-second requested run. Formatting, vet,
+ordinary tests and host race tests passed; Linux arm64 cross-compilation passed
+without execution. These checks do not establish high-rate/long-duration ICMP
+performance or complete the application runtime.
+
+Primary API references: [Linux IP error queues](https://man7.org/linux/man-pages/man7/ip.7.html),
+[ICMP sockets](https://man7.org/linux/man-pages/man7/icmp.7.html), and
+[raw socket behavior and capabilities](https://man7.org/linux/man-pages/man7/raw.7.html).

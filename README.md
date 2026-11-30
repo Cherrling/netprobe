@@ -6,8 +6,8 @@ and write directly to ClickHouse. Grafana is the visualization layer.
 
 **Current state:** reproducible database experiments, strict configuration loading,
 the `check`/`version` CLI, result semantics, a deterministic fixed-rate planner,
-and a bounded Linux TCP Connect backend. ICMP, the runtime loop, durable queue
-and dashboards are not implemented yet.
+and bounded Linux TCP Connect and shared-socket ICMP backends. DNS refresh,
+the runtime loop, durable queue and dashboards are not implemented yet.
 Do not deploy this revision as a monitoring service.
 
 - [Full project objective](docs/GOAL.md)

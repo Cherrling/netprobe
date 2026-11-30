@@ -1,0 +1,3 @@
+=== RUN   TestInjectedDestinationUnreachable
+--- PASS: TestInjectedDestinationUnreachable (0.41s)
+PASS

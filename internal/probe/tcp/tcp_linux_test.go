@@ -265,6 +265,7 @@ func TestErrnoAndInvalidRequests(t *testing.T) {
 	for _, mutate := range []func(*probe.Request){
 		func(q *probe.Request) { q.IP = netip.Addr{} }, func(q *probe.Request) { q.IP = netip.MustParseAddr("::ffff:0.0.0.0") },
 		func(q *probe.Request) { q.Port = 0 },
+		func(q *probe.Request) { q.PayloadSize = 56 },
 		func(q *probe.Request) { q.Timeout = 0 }, func(q *probe.Request) { q.Task.Target = -1 },
 	} {
 		q := request(netip.MustParseAddr("127.0.0.1"), 80)

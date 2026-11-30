@@ -68,7 +68,7 @@ targets with three repetitions; CPU/heap/mutex/block profiles were captured.
 Scope, results and reproducible commands are in `docs/scheduling.md`; raw timing
 and profile summaries are in `benchmark/evidence/scheduler/`.
 
-Next implementation work: shared ICMP sockets, DNS refresh,
+Next implementation work: DNS refresh,
 collector and runtime timer loop. Compact missing ranges and clock-reset events
 must be durably represented; current planner events alone do not meet storage
 acceptance. A process identity must augment epoch/sequence before persistence.
@@ -92,5 +92,34 @@ Short loopback benchmarks at capacities 1/64/1024 are retained in
 `benchmark/evidence/tcp/`, with reproduction commands and limits in
 `docs/probes.md`. No external targets or privileged network changes were used.
 
-This is a backend component, not a runnable end-to-end probe. ICMP, DNS refresh,
+This is a backend component, not a runnable end-to-end probe. DNS refresh,
 collector, runtime orchestration and all storage/Grafana work remain open.
+
+## Shared ICMP backend milestone
+
+Implemented ping/raw IPv4/IPv6 with two shared sockets at most, one epoll loop,
+bounded outstanding requests/results and a deadline heap. Random backend nonce
+plus monotonic serial identifies each payload across sequence wrap. Matching
+validates socket, target address, identifier, sequence and payload; duplicate and
+late replies cannot complete a second operation. Linux error queues attribute
+quoted ICMP errors using the same identity. Short quotes lacking the nonce remain
+unattributed and may lead to timeout; this limitation is explicit in probes.md.
+
+Real network tests passed in six isolated container scenarios, all with Go race
+instrumentation: non-root ping, raw with NET_RAW, IPv4 Echo suppression in each
+mode, and IPv4/IPv6 Destination Unreachable injection in each mode. Full and
+minimal quotations were tested through actual kernel error queues. The host
+denies ICMP socket creation, so host-only socket tests explicitly skip; container
+tests require socket availability and fail rather than skipping on permission.
+Raw logs and image/kernel/toolchain evidence are in `benchmark/evidence/icmp/`.
+Reproduce with `NETPROBE_RACE=1 bash scripts/test-icmp.sh`.
+
+Formatting, vet, unit tests and host race tests passed. Packet parsing fuzzing
+passed 1,122,395 executions. Linux arm64 ICMP test-binary cross-compilation passed
+(not executed). Normal host tests also cover malformed packets, sequence wrap,
+out-of-order responses, duplication, timeout boundaries, foreign packets and
+serial exhaustion. High-rate ICMP/long-duration/netem tests remain open.
+
+Next: periodic DNS resolution, immutable window collection, runtime orchestration,
+then native writing/spool integration. Database schema/dedup experiments and all
+remaining acceptance requirements still apply; no end-to-end run claim is made.

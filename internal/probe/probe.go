@@ -18,6 +18,7 @@ type Request struct {
 	Task          model.Task
 	IP            netip.Addr
 	Port          uint16
+	PayloadSize   int
 	Timeout       time.Duration
 	ScheduleDelay time.Duration
 }
