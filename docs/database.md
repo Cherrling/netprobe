@@ -168,3 +168,33 @@ with token deduplication enabled/disabled, real container stop/start and CLI
 SIGKILL recovery. See [reliability](reliability.md) and
 `benchmark/evidence/delivery-faults/`. Long outages, partial multi-partition INSERT
 recovery, large-scale concurrency and Grafana compatibility remain open.
+
+## Cross-partition replay scope
+
+The candidate partitions by UTC month. ClickHouse documents atomicity per
+partition for a multi-partition INSERT, rather than a transaction spanning the
+entire batch. Its retry guidance also requires preserving block contents/order
+and relevant settings. See [transaction boundaries](https://clickhouse.com/docs/concepts/features/operations/insert/transactions)
+and [retry deduplication](https://clickhouse.com/docs/guides/developer/deduplicating-inserts-on-retries).
+
+`TestPartitionSubsetReplay` persists an interleaved four-record batch containing
+two records in each of two months, writes one complete month's subset with the
+original token, then reopens and replays the unchanged disk batch through the
+pipeline. Eight cases cover both months as the existing subset, sync/acknowledged
+async INSERT, and token deduplication enabled/disabled. Every case returns four
+logical records and 24 samples across two partitions. Token deduplication leaves
+four physical rows; disabling it leaves six, while FINAL remains correct.
+Merges are stopped throughout the correctness check.
+
+This deliberately seeds a partial-commit state. It does not interrupt one real
+INSERT between partition commits, and does not establish behavior for arbitrary
+partial blocks, changed server block sizing or concurrent async batch coalescing.
+Actual mid-INSERT server interruption remains a fault-injection gate. The test
+never seeds a subset within one partition: reusing a token for altered content
+violates the writer's immutable-batch contract.
+
+A database acknowledgement is also not automatically a hardware-flush guarantee.
+The transaction reference describes `fsync_after_insert`/quorum requirements for
+stronger durability. The current fixture does not establish power-loss survival;
+production durability settings and their cost must be included in deployment and
+performance decisions, independently of the probe's local fsync boundary.

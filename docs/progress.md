@@ -298,3 +298,20 @@ passed with raw evidence in `benchmark/evidence/app-disk/`. Database recovery
 remains covered by the separate delivery-fault suite. Phase 3 still needs partial
 multi-partition INSERT validation; sustained faults/overflow, all database design
 experiments, Grafana, scale/soak and deployment/report gates remain open.
+
+## Cross-partition replay experiment
+
+Added a real ClickHouse/durable-pipeline fixture for a seeded whole-partition
+partial state. The persisted full batch interleaves two records per month across
+two months. Either month's complete subset is written with the original token,
+then the unchanged durable batch is reopened and replayed. All eight combinations
+of subset, sync/async and token deduplication pass: four logical rows, 24 samples,
+two partitions; physical rows are four with token deduplication and six without.
+Merges remain stopped so the result depends on query-time correctness.
+
+This advances partial-state recovery evidence but does not close the actual
+mid-INSERT server-interruption gate. Official transaction and retry references,
+immutable-block requirements and server power-loss limitations are recorded in
+database.md. Raw evidence is in `benchmark/evidence/partition-replay/`. Full
+vet/unit/race checks pass from local storage. The broader schema experiments,
+Grafana, sustained faults/soak and deployment/report requirements remain open.

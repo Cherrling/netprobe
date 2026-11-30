@@ -222,7 +222,7 @@ and passes on the fix; failed and successful raw evidence is retained in
 changes and a wait shorter than the configured retry bound. These are harness
 corrections, not changes to runtime retry delays.
 
-Remaining delivery gates include partial multi-partition INSERT outcomes,
+Remaining delivery gates include actual interruption between partition commits,
 long outage/overflow under sustained load and power-loss behavior. The current results establish the tested failure
 boundaries, not exactly-once delivery or production-scale stability.
 
@@ -249,3 +249,17 @@ or silent discard is performed by the service. Raw evidence and reproduction
 instructions are in `benchmark/evidence/app-disk/`. These short tests do not
 establish power-loss behavior, all possible filesystem failures or sustained
 throughput under disk pressure.
+
+## Partial partition-state replay
+
+`TestPartitionSubsetReplay` in the ClickHouse harness constructs a database with
+one complete monthly partition already written and the original full batch still
+on disk. Reopening the queue and replaying that unchanged batch preserves all
+24 samples in four logical records across two months in eight sync/async,
+deduplication and subset-order cases. Physical duplicates with token deduplication
+disabled are removed logically by FINAL with merges stopped.
+
+This is a controlled partial-state test, not an injected interruption inside a
+single server INSERT. That stronger fault remains open. See
+[database semantics](database.md#cross-partition-replay-scope) and
+`benchmark/evidence/partition-replay/` for the exact fixture and limitations.
