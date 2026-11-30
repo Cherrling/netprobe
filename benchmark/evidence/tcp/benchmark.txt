@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: netprobe/internal/probe/tcp
+cpu: Intel(R) Xeon(R) 6966P-C
+BenchmarkLoopbackConnect/1-192   	    6108	     56417 ns/op	     17725 connects/s	     552 B/op	       8 allocs/op
+BenchmarkLoopbackConnect/64-192  	     140	   2465806 ns/op	     25955 connects/s	   35224 B/op	     509 allocs/op
+BenchmarkLoopbackConnect/1024-192         	      10	  38026556 ns/op	     26929 connects/s	  563982 B/op	    8134 allocs/op
+PASS
+ok  	netprobe/internal/probe/tcp	2.422s

@@ -68,8 +68,29 @@ targets with three repetitions; CPU/heap/mutex/block profiles were captured.
 Scope, results and reproducible commands are in `docs/scheduling.md`; raw timing
 and profile summaries are in `benchmark/evidence/scheduler/`.
 
-Next implementation work: shared ICMP sockets, bounded TCP backend, DNS refresh,
+Next implementation work: shared ICMP sockets, DNS refresh,
 collector and runtime timer loop. Compact missing ranges and clock-reset events
 must be durably represented; current planner events alone do not meet storage
 acceptance. A process identity must augment epoch/sequence before persistence.
 Database experiments remain open as described above.
+
+## TCP backend milestone
+
+Implemented the Linux TCP Connect backend with one epoll loop, nonblocking
+IPv4/IPv6 sockets, a deadline heap, and capacity retained through result
+consumption. Success closes immediately without application data. Refusal,
+timeout, routing failures, local errors and pre/post-submission cancellation have
+separate outcomes. Shutdown preserves every accepted result and does not wait on
+its consumer. `runtime.tcp_max_inflight` replaces the unused planned worker count.
+Validation also rejects IPv4-mapped unspecified addresses before connecting.
+
+Current-source fmt, vet, ordinary tests and race tests passed in the local copy.
+Real loopback tests cover IPv4/IPv6, no application bytes, refusal, timeout,
+capacity/backpressure, concurrent submit/close, active cancellation and target
+isolation. Linux arm64 test-binary cross-compilation passed (not executed).
+Short loopback benchmarks at capacities 1/64/1024 are retained in
+`benchmark/evidence/tcp/`, with reproduction commands and limits in
+`docs/probes.md`. No external targets or privileged network changes were used.
+
+This is a backend component, not a runnable end-to-end probe. ICMP, DNS refresh,
+collector, runtime orchestration and all storage/Grafana work remain open.

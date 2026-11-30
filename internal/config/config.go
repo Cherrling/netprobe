@@ -99,7 +99,7 @@ type Spool struct {
 }
 type Runtime struct {
 	MaxInflight     int      `yaml:"max_inflight"`
-	TCPWorkers      int      `yaml:"tcp_workers"`
+	TCPMaxInflight  int      `yaml:"tcp_max_inflight"`
 	ShutdownTimeout Duration `yaml:"shutdown_timeout"`
 	DNSRefresh      Duration `yaml:"dns_refresh"`
 	ICMPMode        string   `yaml:"icmp_mode"`
@@ -198,7 +198,7 @@ func Parse(r io.Reader, lookup func(string) (string, bool)) (*Config, error) {
 		ClickHouse: ClickHouse{Database: "netprobe", Username: "default", ConnectTimeout: Duration(5 * time.Second)},
 		Writer:     Writer{BatchSize: 1000, FlushInterval: Duration(5 * time.Second), WriteTimeout: Duration(10 * time.Second), BufferBatches: 8, WaitForAsyncInsert: true},
 		Spool:      Spool{Enabled: true, Directory: "/var/lib/netprobe/spool", MaxSize: 1 << 30, SegmentSize: 4 << 20, OverflowPolicy: "drop_oldest"},
-		Runtime:    Runtime{MaxInflight: 4096, TCPWorkers: 64, ShutdownTimeout: Duration(15 * time.Second), DNSRefresh: Duration(time.Minute), ICMPMode: "ping"},
+		Runtime:    Runtime{MaxInflight: 4096, TCPMaxInflight: 64, ShutdownTimeout: Duration(15 * time.Second), DNSRefresh: Duration(time.Minute), ICMPMode: "ping"},
 		Logging:    Logging{Level: "info", Format: "json"},
 	}}
 	dec := yaml.NewDecoder(bytes.NewReader(b))
@@ -394,8 +394,8 @@ func validateSettings(s Settings) error {
 	if s.Spool.OverflowPolicy != "drop_oldest" && s.Spool.OverflowPolicy != "drop_newest" {
 		return errors.New("spool.overflow_policy must be drop_oldest or drop_newest")
 	}
-	if s.Runtime.MaxInflight < 1 || s.Runtime.MaxInflight > 65535 || s.Runtime.TCPWorkers < 1 || s.Runtime.TCPWorkers > s.Runtime.MaxInflight {
-		return errors.New("runtime requires 1 <= tcp_workers <= max_inflight <= 65535")
+	if s.Runtime.MaxInflight < 1 || s.Runtime.MaxInflight > 65535 || s.Runtime.TCPMaxInflight < 1 || s.Runtime.TCPMaxInflight > s.Runtime.MaxInflight {
+		return errors.New("runtime requires 1 <= tcp_max_inflight <= max_inflight <= 65535")
 	}
 	if s.Runtime.ICMPMode != "ping" && s.Runtime.ICMPMode != "raw" {
 		return errors.New("runtime.icmp_mode must be ping or raw")
@@ -427,7 +427,7 @@ func validateSettings(s Settings) error {
 }
 func validHost(host string) bool {
 	if ip, err := netip.ParseAddr(host); err == nil {
-		return ip.Zone() == "" && !ip.IsUnspecified() && !ip.IsMulticast()
+		return ip.Zone() == "" && !ip.Unmap().IsUnspecified() && !ip.IsMulticast()
 	}
 	host = strings.TrimSuffix(host, ".")
 	if len(host) == 0 || len(host) > 253 {

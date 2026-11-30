@@ -60,7 +60,7 @@ targets:
 
 runtime:
   max_inflight: 4096
-  tcp_workers: 64
+  tcp_max_inflight: 64
   shutdown_timeout: 15s
   dns_refresh: 60s
   icmp_mode: ping

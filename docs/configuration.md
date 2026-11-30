@@ -87,10 +87,12 @@ used by each target. Up to 10,000 targets are accepted for controlled stress tes
   or `GiB`; maximum storage is 1 MiB–1 TiB, segment is at least 64 KiB and no larger
   than the spool cap. Directory must be absolute. Disabled spool settings still
   undergo validation so toggling it cannot revive invalid values.
-- Runtime defaults: 4,096 in-flight operations, 64 TCP workers, 15 s shutdown
+- Runtime defaults: 4,096 in-flight operations, 64 outstanding TCP operations, 15 s shutdown
   timeout, 60 s DNS refresh, `ping` ICMP sockets. Require
-  `1 <= tcp_workers <= max_inflight <= 65535`. `raw` ICMP is explicit.
+  `1 <= tcp_max_inflight <= max_inflight <= 65535`. `raw` ICMP is explicit.
   Shutdown timeout is 1 ms–5 min; DNS refresh is 1 ms–24 h.
+  TCP uses one epoll loop; `tcp_max_inflight` bounds accepted operations including
+  unconsumed results. There is no TCP worker-count setting.
 - Logging supports `debug`, `info`, `warn`, `error` and `json`/`text`, defaulting
   to `info` and `json`. No HTTP management or metrics listener is configured.
 

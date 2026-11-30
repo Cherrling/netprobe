@@ -1,7 +1,7 @@
 # Probe timing and result semantics
 
 Status: the deterministic planner and result model are implemented and tested.
-The timer loop, socket backends, collector and persistence are still required;
+The timer loop, ICMP backend, collector and persistence are still required;
 this document does not claim end-to-end probe execution.
 
 ## Planning

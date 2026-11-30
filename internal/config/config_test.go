@@ -119,7 +119,7 @@ func TestRejectInvalidConfiguration(t *testing.T) {
 		"spool policy":       base + "spool:\n  overflow_policy: silent\n",
 		"inflight zero":      base + "runtime:\n  max_inflight: 0\n",
 		"inflight high":      base + "runtime:\n  max_inflight: 65536\n",
-		"worker limit":       base + "runtime:\n  max_inflight: 1\n",
+		"TCP limit":          base + "runtime:\n  max_inflight: 1\n",
 		"icmp mode":          base + "runtime:\n  icmp_mode: shell\n",
 		"shutdown zero":      base + "runtime:\n  shutdown_timeout: 0s\n",
 		"invalid log":        base + "logging:\n  format: xml\n",
@@ -139,7 +139,7 @@ func TestHosts(t *testing.T) {
 			t.Fatalf("valid host %s: %v", host, err)
 		}
 	}
-	for _, host := range []string{"0.0.0.0", "::", "ff02::1", "224.0.0.1", "fe80::1%eth0", "[::1]", "example:443", "https://example", "bad_name", "-bad.test", "bad..test", "999.1.1.1", "1234"} {
+	for _, host := range []string{"::ffff:0.0.0.0", "0.0.0.0", "::", "ff02::1", "224.0.0.1", "fe80::1%eth0", "[::1]", "example:443", "https://example", "bad_name", "-bad.test", "bad..test", "999.1.1.1", "1234"} {
 		s := strings.Replace(base, "host: 127.0.0.1", "host: '"+host+"'", 1)
 		if _, err := parse(s); err == nil {
 			t.Fatalf("invalid host accepted: %s", host)

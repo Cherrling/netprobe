@@ -4,7 +4,7 @@ Status: design under implementation. `GOAL.md` is the acceptance specification;
 this document does not imply any component has passed acceptance.
 
 Each Go process owns its YAML configuration, scheduler, shared ICMP sockets,
-bounded TCP workers, window collector, disk spool, and native ClickHouse writer.
+bounded TCP connects, window collector, disk spool, and native ClickHouse writer.
 Grafana reads ClickHouse directly. There is no coordinator or management API.
 
 The scheduler advances planned deadlines, never completion times. A heap tracks
