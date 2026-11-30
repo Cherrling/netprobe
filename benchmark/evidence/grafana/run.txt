@@ -1,0 +1,25 @@
+/tmp/netprobe-clickhouse-plugin.zip: OK
+datasource health: {'message': 'Data source is working', 'status': 'OK'}
+provisioned: netprobe-distribution panels= 4
+provisioned: netprobe-latency panels= 6
+provisioned: netprobe-matrix panels= 5
+provisioned: netprobe-overview panels= 4
+query range minutes= 15 unique queries= 18 passed
+query range minutes= 60 unique queries= 18 passed
+query range minutes= 360 unique queries= 18 passed
+query range minutes= 1440 unique queries= 18 passed
+query range minutes= 10080 unique queries= 18 passed
+query range minutes= 43200 unique queries= 18 passed
+query range minutes= 525600 unique queries= 18 passed
+selection passed: {'node': 'hk', 'region': "west'edge"}
+selection passed: {'node': 'absent'}
+row limit correctly rejected
+read-only account correctly rejected
+Grafana backend queries passed: 162
+netprobe-overview browser query responses= 3
+netprobe-latency browser query responses= 5
+netprobe-distribution browser query responses= 3
+netprobe-matrix browser query responses= 4
+browser selected-node and quoted-region interpolation passed
+browser rendering and template interpolation passed
+Retained Grafana evidence: /tmp/netprobe-grafana.UF3u6x

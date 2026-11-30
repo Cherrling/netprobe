@@ -1,9 +1,10 @@
 # Verified query building blocks
 
 These SQL files target the candidate `events_v1` schema. They are native
-ClickHouse parameterized queries, not yet complete Grafana dashboards. The
-upcoming dashboard renderer must substitute a validated database identifier for
-`{{database}}` and translate parameters into datasource macros/variables.
+ClickHouse parameterized queries. `grafana/build.py` renders them into the four
+committed dashboards, using the datasource default database and Grafana variables.
+The native reference tests substitute a validated database identifier for
+`{{database}}`; see docs/grafana.md for the real datasource/browser verification.
 
 | Query | Purpose | Expansion |
 |---|---|---|
@@ -17,8 +18,8 @@ Parameters:
   `from < to` within the supported database time domain.
 - `bucket_ms`: positive UInt64 milliseconds, used only by timeseries. A caller
   can choose `max(1000, range_ms / 500)` for about 500 buckets per node/target.
-  This is not a global point cap: dashboard selection and explicit server limits
-  still need to bound total groups and query resources.
+  This is not a global point cap: dashboard selection and the generated query limits additionally bound returned
+  groups and per-query resources.
 
 All queries apply FINAL before statistics. Physical replay duplicates cannot
 inflate denominators or quantiles. Array masks use each sample's planned time;

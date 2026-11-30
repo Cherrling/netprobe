@@ -2,15 +2,17 @@
 
 A Go, ClickHouse-native distributed network quality probe under development.
 Each node probes independently, retains raw results, buffers outages locally,
-and writes directly to ClickHouse. Grafana integration is planned.
+and writes directly to ClickHouse. Grafana provides four provisionable dashboards.
 
 **Current state:** the experimental Linux `run` CLI connects bounded TCP/ICMP
 probing, DNS refresh, window collection, durable batching and native ClickHouse
 delivery. `migrate` prints the candidate schema for administrator review and
 application; it does not execute DDL. Three real probe processes have passed
-network outage, restart and disk replay checks against ClickHouse 26.8.
-Production schema selection, lost-ACK/server-restart faults, scale/soak testing,
-Grafana and deployment packaging remain open. This is not a production release.
+network outage, restart and disk replay checks against ClickHouse 26.8. Lost-ACK,
+container restart, CLI crash and disk-exhaustion fixtures also pass. Four Grafana
+dashboards are provisioned and checked through the datasource and a real browser.
+Production schema selection, remaining fault coverage, scale/soak testing, large-data
+query validation and deployment packaging remain open. This is not a production release.
 
 - [Full project objective](docs/GOAL.md)
 - [Architecture and data semantics](docs/architecture.md)
@@ -24,7 +26,7 @@ Grafana and deployment packaging remain open. This is not a production release.
 - [Runtime integration and shutdown](docs/runtime.md)
 - [Persistence and recovery boundaries](docs/reliability.md)
 - [Native writer and candidate table](docs/database.md)
-- [Grafana query work and remaining dashboard requirements](docs/grafana.md)
+- [Grafana dashboards and verification](docs/grafana.md)
 
 The benchmark uses Go 1.27, Python 3 and Docker. Run:
 

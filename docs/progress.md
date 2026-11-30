@@ -332,3 +332,27 @@ and grafana/queries/README.md. The fixture spans a year but is small, so it give
 no production long-history performance evidence. Phase 4 remains open: no
 provisioned/importable dashboard or verified Grafana datasource integration yet.
 The broader database, fault, scale/soak and deployment/report gates also remain.
+
+## Provisioned Grafana dashboards
+
+Implemented four generated dashboard JSON files, native datasource/dashboard
+provisioning and a deterministic Python builder. Overview includes weighted
+statistics, retained activity/status and separately labeled missing slots;
+Latency Detail includes raw quantiles, rates, heatmap, dispersion and actual-IP
+transitions; Distribution uses native heatmap/time-series panels; Matrix preserves
+source-to-target direction and no-data cells. All five dimension variables and
+time ranges are wired. Return-row, execution-time and memory limits fail visibly.
+
+A disposable Grafana 13.0.2 + plugin 4.24.0 + ClickHouse 26.8.51.4 harness passes
+162 backend queries across all seven ranges and selected/absent/quoted values.
+It checks exact fixture counts, empty denominators, histogram totals, stale paths,
+IP changes, matrix absence, result-limit failure and SELECT-only privileges.
+Playwright loads every panel, verifies selected-node/quoted-region interpolation
+and captures screenshots with no page/query errors. Test feedback corrected a
+misleading heatmap count unit, narrow matrix columns and lazy browser-test loading.
+Raw evidence is in `benchmark/evidence/grafana/`; reproduction and operational
+limits are in docs/grafana.md. Full Go vet/unit/race checks remain passing.
+
+Phase 4's initial dashboards and provisioning are implemented. Production-scale
+query optimization and large-cardinality UI behavior remain open, as do the
+broader final-schema experiments, faults, scale/soak, deployment and final report.

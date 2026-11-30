@@ -1,0 +1,560 @@
+{
+  "uid": "netprobe-latency",
+  "title": "Netprobe · Latency detail",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "utc",
+  "editable": true,
+  "tags": [
+    "netprobe"
+  ],
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "node",
+        "label": "Node",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "netprobe-clickhouse"
+        },
+        "query": {
+          "query": "SELECT DISTINCT node AS value FROM events_v1 WHERE kind IN (1,2) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+          "refId": "variable-node"
+        },
+        "definition": "SELECT DISTINCT node AS value FROM events_v1 WHERE kind IN (1,2) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'__all__'",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "target",
+        "label": "Target",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "netprobe-clickhouse"
+        },
+        "query": {
+          "query": "SELECT DISTINCT target AS value FROM events_v1 WHERE kind IN (1,2) AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+          "refId": "variable-target"
+        },
+        "definition": "SELECT DISTINCT target AS value FROM events_v1 WHERE kind IN (1,2) AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'__all__'",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "protocol",
+        "label": "Protocol",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "netprobe-clickhouse"
+        },
+        "query": {
+          "query": "SELECT DISTINCT toString(protocol) AS value FROM events_v1 WHERE kind=1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+          "refId": "variable-protocol"
+        },
+        "definition": "SELECT DISTINCT toString(protocol) AS value FROM events_v1 WHERE kind=1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'__all__'",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "region",
+        "label": "Region",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "netprobe-clickhouse"
+        },
+        "query": {
+          "query": "SELECT DISTINCT region AS value FROM events_v1 WHERE kind=1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+          "refId": "variable-region"
+        },
+        "definition": "SELECT DISTINCT region AS value FROM events_v1 WHERE kind=1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'__all__'",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      },
+      {
+        "name": "ip",
+        "label": "Actual IP",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "netprobe-clickhouse"
+        },
+        "query": {
+          "query": "SELECT DISTINCT if(ip_known=1,toString(target_ip),'unknown') AS value FROM events_v1 WHERE kind=1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+          "refId": "variable-ip"
+        },
+        "definition": "SELECT DISTINCT if(ip_known=1,toString(target_ip),'unknown') AS value FROM events_v1 WHERE kind=1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) ORDER BY value SETTINGS max_result_rows=10000, result_overflow_mode='throw', max_execution_time=20",
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "'__all__'",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "Reading this dashboard",
+      "options": {
+        "mode": "markdown",
+        "content": "Statistics use **planned UTC time** and logical deduplication. No data is not zero RTT or zero loss. Valid zero RTT is retained; failed RTT values are excluded. Only observed paths appear; this database has no configured-target inventory. Queries fail visibly above resource/row limits—narrow the selection. Population RTT standard deviation is shown per selected group in the table; it is not successive-packet IPDV."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "id": 1
+    },
+    {
+      "title": "Raw RTT quantiles",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "netprobe-clickhouse"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "netprobe-clickhouse"
+          },
+          "editorType": "sql",
+          "pluginVersion": "4.24.0",
+          "format": 0,
+          "rawSql": "SELECT time, concat(node,' → ',target) AS path, mean_ms, p50_ms, p95_ms, p99_ms FROM (WITH samples AS\n(\n    SELECT node, target, protocol, region, ip_known, target_ip,\n        arrayJoin(arrayFilter(x -> x.1 >= toInt64(${__from}) * 1000000 AND x.1 < toInt64(${__to}) * 1000000,\n            arrayZip(arrayMap(x -> toUnixTimestamp64Nano(window_start) + x, planned_offset_ns),\n                     rtt_us, status, sent))) AS sample\n    FROM events_v1 FINAL\n    WHERE kind = 1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) AND ('__all__' IN [${protocol:sqlstring}] OR toString(protocol) IN [${protocol:sqlstring}]) AND ('__all__' IN [${region:sqlstring}] OR region IN [${region:sqlstring}]) AND ('__all__' IN [${ip:sqlstring}] OR if(ip_known=1,toString(target_ip),'unknown') IN [${ip:sqlstring}])\n      AND window_start >= fromUnixTimestamp64Nano(toInt64(${__from}) * 1000000) - INTERVAL 1 HOUR\n      AND window_start < fromUnixTimestamp64Nano(toInt64(${__to}) * 1000000)\n)\nSELECT fromUnixTimestamp64Milli(intDiv(intDiv(sample.1, 1000000), toUInt64(greatest(${__interval_ms}, ceil((${__to}-${__from})/500), 1000))) * toUInt64(greatest(${__interval_ms}, ceil((${__to}-${__from})/500), 1000))) AS time,\n    node, target,\n    count() AS planned, countIf(sample.4 = 1) AS sent_count,\n    countIf(sample.3 = 0) AS successful_count,\n    countIf(sample.4 = 1 AND sample.3 IN (1, 2)) / nullIf(sent_count, 0) AS network_loss_ratio,\n    countIf(sample.4 = 1 AND sample.3 IN (1, 2, 3)) / nullIf(sent_count, 0) AS service_failure_ratio,\n    countIf(sample.3 IN (4, 5)) / planned AS probe_error_ratio,\n    sumIf(sample.2, sample.3 = 0) / nullIf(successful_count, 0) / 1000 AS mean_ms,\n    if(successful_count = 0, NULL, quantileExactIf(0.50)(sample.2, sample.3 = 0) / 1000) AS p50_ms,\n    if(successful_count = 0, NULL, quantileExactIf(0.95)(sample.2, sample.3 = 0) / 1000) AS p95_ms,\n    if(successful_count = 0, NULL, quantileExactIf(0.99)(sample.2, sample.3 = 0) / 1000) AS p99_ms\nFROM samples\nGROUP BY time, node, target\nORDER BY time, node, target) ORDER BY time, path\nSETTINGS max_result_rows=20000, result_overflow_mode='throw', max_execution_time=20, max_memory_usage=536870912"
+        }
+      ],
+      "maxDataPoints": 500,
+      "interval": "1s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 2
+    },
+    {
+      "title": "Network and service failure ratios",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "netprobe-clickhouse"
+      },
+      "description": "",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "netprobe-clickhouse"
+          },
+          "editorType": "sql",
+          "pluginVersion": "4.24.0",
+          "format": 0,
+          "rawSql": "SELECT time, concat(node,' → ',target) AS path, network_loss_ratio, service_failure_ratio, probe_error_ratio FROM (WITH samples AS\n(\n    SELECT node, target, protocol, region, ip_known, target_ip,\n        arrayJoin(arrayFilter(x -> x.1 >= toInt64(${__from}) * 1000000 AND x.1 < toInt64(${__to}) * 1000000,\n            arrayZip(arrayMap(x -> toUnixTimestamp64Nano(window_start) + x, planned_offset_ns),\n                     rtt_us, status, sent))) AS sample\n    FROM events_v1 FINAL\n    WHERE kind = 1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) AND ('__all__' IN [${protocol:sqlstring}] OR toString(protocol) IN [${protocol:sqlstring}]) AND ('__all__' IN [${region:sqlstring}] OR region IN [${region:sqlstring}]) AND ('__all__' IN [${ip:sqlstring}] OR if(ip_known=1,toString(target_ip),'unknown') IN [${ip:sqlstring}])\n      AND window_start >= fromUnixTimestamp64Nano(toInt64(${__from}) * 1000000) - INTERVAL 1 HOUR\n      AND window_start < fromUnixTimestamp64Nano(toInt64(${__to}) * 1000000)\n)\nSELECT fromUnixTimestamp64Milli(intDiv(intDiv(sample.1, 1000000), toUInt64(greatest(${__interval_ms}, ceil((${__to}-${__from})/500), 1000))) * toUInt64(greatest(${__interval_ms}, ceil((${__to}-${__from})/500), 1000))) AS time,\n    node, target,\n    count() AS planned, countIf(sample.4 = 1) AS sent_count,\n    countIf(sample.3 = 0) AS successful_count,\n    countIf(sample.4 = 1 AND sample.3 IN (1, 2)) / nullIf(sent_count, 0) AS network_loss_ratio,\n    countIf(sample.4 = 1 AND sample.3 IN (1, 2, 3)) / nullIf(sent_count, 0) AS service_failure_ratio,\n    countIf(sample.3 IN (4, 5)) / planned AS probe_error_ratio,\n    sumIf(sample.2, sample.3 = 0) / nullIf(successful_count, 0) / 1000 AS mean_ms,\n    if(successful_count = 0, NULL, quantileExactIf(0.50)(sample.2, sample.3 = 0) / 1000) AS p50_ms,\n    if(successful_count = 0, NULL, quantileExactIf(0.95)(sample.2, sample.3 = 0) / 1000) AS p95_ms,\n    if(successful_count = 0, NULL, quantileExactIf(0.99)(sample.2, sample.3 = 0) / 1000) AS p99_ms\nFROM samples\nGROUP BY time, node, target\nORDER BY time, node, target) ORDER BY time, path\nSETTINGS max_result_rows=20000, result_overflow_mode='throw', max_execution_time=20, max_memory_usage=536870912"
+        }
+      ],
+      "maxDataPoints": 500,
+      "interval": "1s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 3
+    },
+    {
+      "title": "Successful RTT distribution",
+      "type": "heatmap",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "netprobe-clickhouse"
+      },
+      "description": "Logarithmic RTT buckets aggregated across the selected paths. Zero occupies [0, 0.001 ms); positive buckets use powers of two microseconds. Labels are exclusive upper bounds in ms. Failures do not contribute.",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "netprobe-clickhouse"
+          },
+          "editorType": "sql",
+          "pluginVersion": "4.24.0",
+          "format": 1,
+          "rawSql": "WITH samples AS\n(\n    SELECT node, target, protocol, region, ip_known, target_ip,\n        arrayJoin(arrayFilter(x -> x.1 >= toInt64(${__from}) * 1000000 AND x.1 < toInt64(${__to}) * 1000000,\n            arrayZip(arrayMap(x -> toUnixTimestamp64Nano(window_start) + x, planned_offset_ns),\n                     rtt_us, status, sent))) AS sample\n    FROM events_v1 FINAL\n    WHERE kind = 1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) AND ('__all__' IN [${protocol:sqlstring}] OR toString(protocol) IN [${protocol:sqlstring}]) AND ('__all__' IN [${region:sqlstring}] OR region IN [${region:sqlstring}]) AND ('__all__' IN [${ip:sqlstring}] OR if(ip_known=1,toString(target_ip),'unknown') IN [${ip:sqlstring}])\n      AND window_start >= fromUnixTimestamp64Nano(toInt64(${__from}) * 1000000) - INTERVAL 1 HOUR\n      AND window_start < fromUnixTimestamp64Nano(toInt64(${__to}) * 1000000)\n)\nSELECT fromUnixTimestamp64Milli(intDiv(intDiv(sample.1,1000000),toUInt64(greatest(${__interval_ms},ceil((${__to}-${__from})/500),1000))) * toUInt64(greatest(${__interval_ms},ceil((${__to}-${__from})/500),1000))) AS time, if(sample.2=0,0.001,pow(2,floor(log2(greatest(sample.2,1)))+1)/1000) AS upper_ms,count() AS count FROM samples WHERE sample.3=0 GROUP BY time,upper_ms ORDER BY time,upper_ms\nSETTINGS max_result_rows=20000, result_overflow_mode='throw', max_execution_time=20, max_memory_usage=536870912"
+        }
+      ],
+      "maxDataPoints": 500,
+      "interval": "1s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "calculate": false,
+        "cellGap": 1,
+        "color": {
+          "mode": "scheme",
+          "scheme": "Oranges",
+          "steps": 64
+        },
+        "yAxis": {
+          "unit": "ms"
+        },
+        "legend": {
+          "show": true
+        },
+        "tooltip": {
+          "show": true
+        }
+      },
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "upper_ms",
+            "rowField": "time",
+            "valueField": "count",
+            "emptyValue": "null"
+          }
+        }
+      ],
+      "id": 4
+    },
+    {
+      "title": "Observed paths · weighted statistics",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "netprobe-clickhouse"
+      },
+      "description": "Raw successful RTT quantiles; loss divides network failures by sent samples. NULL means no valid denominator. last_planned is probe activity, not database arrival.",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 21
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "netprobe-clickhouse"
+          },
+          "editorType": "sql",
+          "pluginVersion": "4.24.0",
+          "format": 1,
+          "rawSql": "SELECT node,target,actual_ip,mean_ms,p50_ms,p95_ms,p99_ms,network_loss_ratio,service_failure_ratio,probe_error_ratio,planned,sent_count,successful_count,network_failures,service_failures,probe_errors,not_sent,cancelled,min_ms,max_ms,rtt_stddev_ms,last_planned,protocol,region FROM (WITH windows AS\n(\n    SELECT node, target, protocol, region, ip_known, target_ip,\n        arrayFilter(x -> x.1 >= toInt64(${__from}) * 1000000 AND x.1 < toInt64(${__to}) * 1000000,\n            arrayZip(arrayMap(x -> toUnixTimestamp64Nano(window_start) + x, planned_offset_ns),\n                     rtt_us, status, sent)) AS samples,\n        arrayMap(x -> x.2, arrayFilter(x -> x.3 = 0, samples)) AS successful\n    FROM events_v1 FINAL\n    WHERE kind = 1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) AND ('__all__' IN [${protocol:sqlstring}] OR toString(protocol) IN [${protocol:sqlstring}]) AND ('__all__' IN [${region:sqlstring}] OR region IN [${region:sqlstring}]) AND ('__all__' IN [${ip:sqlstring}] OR if(ip_known=1,toString(target_ip),'unknown') IN [${ip:sqlstring}])\n      AND window_start >= fromUnixTimestamp64Nano(toInt64(${__from}) * 1000000) - INTERVAL 1 HOUR\n      AND window_start < fromUnixTimestamp64Nano(toInt64(${__to}) * 1000000)\n)\nSELECT node, target, toString(protocol) AS protocol, region,\n    if(ip_known = 1, toString(target_ip), 'unknown') AS actual_ip,\n    sum(length(samples)) AS planned,\n    sum(arrayCount(x -> x.4 = 1, samples)) AS sent_count,\n    sum(length(successful)) AS successful_count,\n    sum(arrayCount(x -> x.4 = 1 AND x.3 IN (1, 2), samples)) AS network_failures,\n    sum(arrayCount(x -> x.4 = 1 AND x.3 IN (1, 2, 3), samples)) AS service_failures,\n    sum(arrayCount(x -> x.3 IN (4, 5), samples)) AS probe_errors,\n    sum(arrayCount(x -> x.3 = 6, samples)) AS not_sent,\n    sum(arrayCount(x -> x.3 = 7, samples)) AS cancelled,\n    network_failures / nullIf(sent_count, 0) AS network_loss_ratio,\n    service_failures / nullIf(sent_count, 0) AS service_failure_ratio,\n    probe_errors / nullIf(planned, 0) AS probe_error_ratio,\n    sum(arraySum(successful)) / nullIf(successful_count, 0) / 1000 AS mean_ms,\n    if(successful_count = 0, NULL, quantileExactArray(0.50)(successful) / 1000) AS p50_ms,\n    if(successful_count = 0, NULL, quantileExactArray(0.95)(successful) / 1000) AS p95_ms,\n    if(successful_count = 0, NULL, quantileExactArray(0.99)(successful) / 1000) AS p99_ms,\n    if(successful_count = 0, NULL, minArray(successful) / 1000) AS min_ms,\n    if(successful_count = 0, NULL, maxArray(successful) / 1000) AS max_ms,\n    if(successful_count = 0, NULL, stddevPopArray(successful) / 1000) AS rtt_stddev_ms,\n    fromUnixTimestamp64Nano(maxArray(arrayMap(x -> x.1, samples))) AS last_planned\nFROM windows\nWHERE notEmpty(samples)\nGROUP BY node, target, protocol, region, ip_known, target_ip\nORDER BY node, target, protocol, region, actual_ip)\nSETTINGS max_result_rows=20000, result_overflow_mode='throw', max_execution_time=20, max_memory_usage=536870912"
+        }
+      ],
+      "maxDataPoints": 500,
+      "interval": "1s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {
+            "minWidth": 80,
+            "width": 110
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "network_loss_ratio"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "service_failure_ratio"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "probe_error_ratio"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mean_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p99_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "min_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "max_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rtt_stddev_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "id": 5
+    },
+    {
+      "title": "Actual IP transitions · planned-time order",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "netprobe-clickhouse"
+      },
+      "description": "First observation and each address change within the selected range. Wall-clock resets can reorder observations; this is not monotonic process order.",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "netprobe-clickhouse"
+          },
+          "editorType": "sql",
+          "pluginVersion": "4.24.0",
+          "format": 1,
+          "rawSql": "WITH samples AS\n(\n    SELECT node, target, protocol, region, ip_known, target_ip,\n        arrayJoin(arrayFilter(x -> x.1 >= toInt64(${__from}) * 1000000 AND x.1 < toInt64(${__to}) * 1000000,\n            arrayZip(arrayMap(x -> toUnixTimestamp64Nano(window_start) + x, planned_offset_ns),\n                     rtt_us, status, sent))) AS sample\n    FROM events_v1 FINAL\n    WHERE kind = 1 AND ('__all__' IN [${node:sqlstring}] OR node IN [${node:sqlstring}]) AND ('__all__' IN [${target:sqlstring}] OR target IN [${target:sqlstring}]) AND ('__all__' IN [${protocol:sqlstring}] OR toString(protocol) IN [${protocol:sqlstring}]) AND ('__all__' IN [${region:sqlstring}] OR region IN [${region:sqlstring}]) AND ('__all__' IN [${ip:sqlstring}] OR if(ip_known=1,toString(target_ip),'unknown') IN [${ip:sqlstring}])\n      AND window_start >= fromUnixTimestamp64Nano(toInt64(${__from}) * 1000000) - INTERVAL 1 HOUR\n      AND window_start < fromUnixTimestamp64Nano(toInt64(${__to}) * 1000000)\n), observations AS (SELECT node,target,sample.1 AS ns,if(ip_known=1,toString(target_ip),'unknown') AS address,row_number() OVER (PARTITION BY node,target ORDER BY sample.1,address) AS ordinal,lagInFrame(address,1,address) OVER (PARTITION BY node,target ORDER BY sample.1,address ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS previous FROM samples) SELECT fromUnixTimestamp64Nano(ns) AS time,node,target,address FROM observations WHERE ordinal=1 OR address!=previous ORDER BY time,node,target\nSETTINGS max_result_rows=20000, result_overflow_mode='throw', max_execution_time=20, max_memory_usage=536870912"
+        }
+      ],
+      "maxDataPoints": 500,
+      "interval": "1s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "id": 6
+    }
+  ],
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "netprobe"
+      ],
+      "includeVars": true,
+      "keepTime": true,
+      "asDropdown": true,
+      "title": "Netprobe dashboards"
+    }
+  ]
+}
