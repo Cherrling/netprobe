@@ -178,3 +178,28 @@ Next required work is native ClickHouse writing and durable spool integration.
 Queued output is not durable, and overflow currently drops the newest in-memory
 record with explicit accounting. Storage experiments, Grafana, scale/soak tests,
 deployment and the full acceptance audit remain open. CLI remains check/version.
+
+## Durable queue milestone
+
+Implemented a Linux immutable-segment queue with stable random batch identities,
+CRC32C covering header and payload, file fsync, atomic rename, directory fsync,
+exclusive ownership, ordered acknowledgements and restart recovery. Byte accounting
+uses filesystem allocation blocks; a separate 4,096-segment limit bounds metadata
+and filesystem overhead. Both overflow policies return explicit counts/time
+ranges. Segments are capped at 64 MiB in both queue and configuration to bound
+replay allocation. Uncertain I/O requires reopening; corrupt committed segments
+are preserved and rejected. No automatic repair or exactly-once claim is made.
+
+Local fmt, vet, ordinary/race tests passed; Linux arm64 cross-compilation passed
+without execution. The isolated non-root race-test container exercised actual
+ENOSPC on a dedicated tiny tmpfs, partial writes via RLIMIT_FSIZE, SIGKILL,
+directory-sync failures, checksum/truncation/header damage, concurrent queue
+access and overflow. File-count retention is tested with 4,096 actual persisted
+segments and recovery. Evidence and short per-batch fsync measurements are in
+`benchmark/evidence/spool/`; reproduce with `bash scripts/test-spool.sh`.
+See `docs/reliability.md` for precise boundaries and measured costs.
+
+The queue is not connected to the runtime yet. Next work remains native
+ClickHouse batch encoding/writing, durable retry and schema/dedup experiments.
+Database outages, lost INSERT ACK, multi-node replay and TLS are not verified.
+Grafana, deployment, scale/soak and the full GOAL acceptance audit remain open.

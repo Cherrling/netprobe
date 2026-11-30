@@ -1,0 +1,6 @@
+Benchmark ran on host local /tmp (ext4), allocation block size 4096 bytes.
+go version go1.27.0 linux/amd64
+Command: go test -run '^$' -bench BenchmarkDurableBatch -benchmem -benchtime=1s -count=3 ./internal/spool
+Each timed operation appends/fsyncs/renames/syncs one batch then acknowledges/unlinks/syncs it.
+No database or decoding is included. Payload construction is outside the timer.
+Container fault tests use a separate disposable tmpfs for actual ENOSPC.

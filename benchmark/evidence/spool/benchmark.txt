@@ -1,0 +1,15 @@
+goos: linux
+goarch: amd64
+pkg: netprobe/internal/spool
+cpu: Intel(R) Xeon(R) 6966P-C
+BenchmarkDurableBatch/1024-192         	    1210	   1208769 ns/op	   0.85 MB/s	    1758 B/op	      19 allocs/op
+BenchmarkDurableBatch/1024-192         	    1743	    997920 ns/op	   1.03 MB/s	    1758 B/op	      19 allocs/op
+BenchmarkDurableBatch/1024-192         	     861	   1642794 ns/op	   0.62 MB/s	    1758 B/op	      19 allocs/op
+BenchmarkDurableBatch/65536-192        	    1165	   1913981 ns/op	  34.24 MB/s	    1758 B/op	      19 allocs/op
+BenchmarkDurableBatch/65536-192        	     644	   1824030 ns/op	  35.93 MB/s	    1757 B/op	      19 allocs/op
+BenchmarkDurableBatch/65536-192        	     808	   1590759 ns/op	  41.20 MB/s	    1758 B/op	      19 allocs/op
+BenchmarkDurableBatch/1048576-192      	     100	  14287182 ns/op	  73.39 MB/s	    1758 B/op	      19 allocs/op
+BenchmarkDurableBatch/1048576-192      	     100	  12277456 ns/op	  85.41 MB/s	    1758 B/op	      19 allocs/op
+BenchmarkDurableBatch/1048576-192      	      84	  12176195 ns/op	  86.12 MB/s	    1756 B/op	      19 allocs/op
+PASS
+ok  	netprobe/internal/spool	16.703s

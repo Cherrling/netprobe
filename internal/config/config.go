@@ -391,7 +391,7 @@ func validateSettings(s Settings) error {
 	if !filepath.IsAbs(s.Spool.Directory) {
 		return errors.New("spool.directory must be absolute")
 	}
-	if s.Spool.MaxSize < 1<<20 || s.Spool.MaxSize > 1<<40 || s.Spool.SegmentSize < 64<<10 || s.Spool.SegmentSize > s.Spool.MaxSize {
+	if s.Spool.MaxSize < 1<<20 || s.Spool.MaxSize > 1<<40 || s.Spool.SegmentSize < 64<<10 || s.Spool.SegmentSize > s.Spool.MaxSize || s.Spool.SegmentSize > 64<<20 {
 		return errors.New("spool sizes outside bounds")
 	}
 	if s.Spool.OverflowPolicy != "drop_oldest" && s.Spool.OverflowPolicy != "drop_newest" {

@@ -1,0 +1,51 @@
+=== RUN   TestPersistenceIdentityAndAcknowledgement
+--- PASS: TestPersistenceIdentityAndAcknowledgement (0.01s)
+=== RUN   TestCapacityPoliciesAndEvictedInflight
+=== RUN   TestCapacityPoliciesAndEvictedInflight/drop_oldest
+=== RUN   TestCapacityPoliciesAndEvictedInflight/drop_newest
+--- PASS: TestCapacityPoliciesAndEvictedInflight (0.01s)
+    --- PASS: TestCapacityPoliciesAndEvictedInflight/drop_oldest (0.00s)
+    --- PASS: TestCapacityPoliciesAndEvictedInflight/drop_newest (0.00s)
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/payload
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/header
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/truncated
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/extra
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/version
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/filename
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/symlink
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/fifo
+=== RUN   TestRecoveryRejectsCorruptionAndTruncation/hardlink
+--- PASS: TestRecoveryRejectsCorruptionAndTruncation (0.06s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/payload (0.00s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/header (0.00s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/truncated (0.00s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/extra (0.01s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/version (0.01s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/filename (0.01s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/symlink (0.01s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/fifo (0.00s)
+    --- PASS: TestRecoveryRejectsCorruptionAndTruncation/hardlink (0.00s)
+=== RUN   TestPendingRecoveryAndSecurity
+--- PASS: TestPendingRecoveryAndSecurity (0.02s)
+=== RUN   TestFileLimitAndCountOverflow
+--- PASS: TestFileLimitAndCountOverflow (5.34s)
+=== RUN   TestProcessRecovery
+=== RUN   TestProcessRecovery/kill
+=== RUN   TestProcessRecovery/write_limit
+--- PASS: TestProcessRecovery (1.12s)
+    --- PASS: TestProcessRecovery/kill (0.05s)
+    --- PASS: TestProcessRecovery/write_limit (1.06s)
+=== RUN   TestSpoolHelper
+--- PASS: TestSpoolHelper (0.00s)
+=== RUN   TestDiskFull
+--- PASS: TestDiskFull (0.01s)
+=== RUN   TestPostOpenCorruptionPoisonsQueue
+--- PASS: TestPostOpenCorruptionPoisonsQueue (0.06s)
+=== RUN   TestConcurrentAppendPeekAck
+--- PASS: TestConcurrentAppendPeekAck (0.12s)
+=== RUN   TestUncertainDirectorySyncRecovery
+--- PASS: TestUncertainDirectorySyncRecovery (0.00s)
+=== RUN   TestInvalidLockAndMemoryLimit
+--- PASS: TestInvalidLockAndMemoryLimit (0.00s)
+PASS

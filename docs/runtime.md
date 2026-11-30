@@ -44,8 +44,9 @@ Warnings are aggregated to at most once per second during operation and flushed
 on exit. No per-success INFO log is written. Clock records have zero probe slots
 but still count as lost records if discarded.
 
-This in-memory overflow rule is separate from the future disk spool overflow
-policy. Output-channel acceptance is **not** database acknowledgement or durability.
+This in-memory overflow rule is separate from the disk spool overflow
+policy (see [queue recovery](reliability.md)); the queue is not yet connected.
+Output-channel acceptance is **not** database acknowledgement or durability.
 The engine cannot preserve unbounded data when its consumer stops. Tests verify
 that retained plus explicitly dropped slot counts equal generated slots while
 probing continues against a real local TCP service.

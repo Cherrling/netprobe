@@ -84,9 +84,9 @@ used by each target. Up to 10,000 targets are accepted for controlled stress tes
   Disabling acknowledgement would conflict with durable spool deletion.
 - Spool defaults: enabled, `/var/lib/netprobe/spool`, 1 GiB maximum, 4 MiB segments,
   `drop_oldest`. `drop_newest` is also accepted. Sizes use integer `B`, `KiB`, `MiB`
-  or `GiB`; maximum storage is 1 MiB–1 TiB, segment is at least 64 KiB and no larger
-  than the spool cap. Directory must be absolute. Disabled spool settings still
-  undergo validation so toggling it cannot revive invalid values.
+  or `GiB`; maximum storage is 1 MiB–1 TiB, segment is 64 KiB–64 MiB and no larger
+  than the spool cap. The 64 MiB bound limits each replay allocation. Directory
+  must be absolute. Disabled spool settings still undergo validation so toggling it cannot revive invalid values.
 - Runtime defaults: 4,096 in-flight operations, 64 outstanding TCP operations, 15 s shutdown
   timeout, 60 s DNS refresh, `ping` ICMP sockets. Require
   `1 <= tcp_max_inflight <= max_inflight <= 65535`. `raw` ICMP is explicit.
@@ -100,5 +100,6 @@ used by each target. Up to 10,000 targets are accepted for controlled stress tes
   to `info` and `json`. No HTTP management or metrics listener is configured.
 
 The writer and runtime additions make bounded queues, operations, DNS refresh
-and socket mode explicit. Writer and spool configuration will take effect once those components are
-implemented; consult the implementation ledger.
+and socket mode explicit. Writer and spool configuration are not yet connected
+to a run command. The spool library enforces a further 4,096-file bound and accounts for rounded data
+blocks; see [reliability](reliability.md) and the implementation ledger.
