@@ -186,8 +186,8 @@ volatile mode and rejection of invalid durable payloads.
 
 That initial network switch does not emulate a lost server ACK or restart the
 database process. The subsequent delivery-fault tests below cover those cases
-and offline CLI SIGKILL. Full-pipeline disk-full, long outage and soak tests
-remain open; queue-level ENOSPC evidence is not a substitute for them.
+and offline CLI SIGKILL. The CLI disk fault fixture below adds ENOSPC and
+corruption startup tests. Long outage and soak tests remain open.
 The 10-second framing fuzz run completed 5,230 executions without failure.
 Encoding-only benchmarks include validation: 10 samples took 14.7–18.2 µs,
 1,000 took 1.24–1.31 ms, and 65,535 took 77.3–86.4 ms across three runs.
@@ -222,7 +222,30 @@ and passes on the fix; failed and successful raw evidence is retained in
 changes and a wait shorter than the configured retry bound. These are harness
 corrections, not changes to runtime retry delays.
 
-Remaining delivery gates include full-pipeline ENOSPC and damaged-spool startup,
-partial multi-partition INSERT outcomes, long outage/overflow under sustained
-load and power-loss behavior. The current results establish the tested failure
+Remaining delivery gates include partial multi-partition INSERT outcomes,
+long outage/overflow under sustained load and power-loss behavior. The current results establish the tested failure
 boundaries, not exactly-once delivery or production-scale stability.
+
+## CLI disk exhaustion and corrupt recovery
+
+`bash scripts/test-app-disk.sh` builds the real CLI and a race-instrumented test
+harness on local storage. The container is non-root, has no capabilities or
+external network, and mounts a dedicated 1 MiB tmpfs. The test checks filesystem
+type/size before filling it; it never fills the host disk. The configured spool
+cap is 4 MiB, so the fault is actual filesystem ENOSPC, not configured eviction.
+
+After three retained segments, the fixture pauses the CLI, snapshots segment
+bytes, fills the mount until ENOSPC, and resumes probing. The CLI reports an
+uncertain spool write and fatal error, exits with status 1 within the test bound,
+and preserves the original segments. Removing the filler allows queue reopening
+and a new CLI run. Its graceful offline shutdown retains recovered plus new slots
+exactly (12 + 14 = 26 in the recorded run). The database remains unavailable here;
+this test checks local preservation, not an INSERT acknowledgement.
+
+Checksum damage and an unsupported application format with a valid outer checksum
+both reject CLI startup before probing. Every committed file remains unchanged.
+The checksum fixture explicitly restores the original bytes; no automatic repair
+or silent discard is performed by the service. Raw evidence and reproduction
+instructions are in `benchmark/evidence/app-disk/`. These short tests do not
+establish power-loss behavior, all possible filesystem failures or sustained
+throughput under disk pressure.

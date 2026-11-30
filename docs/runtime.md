@@ -97,5 +97,7 @@ logical database samples. A 64-target aligned-window test checks the inbox avoid
 normal synchronized-output loss. Evidence is in `benchmark/evidence/pipeline/`.
 The subsequent delivery-fault suite verifies actual ACK suppression, database
 container stop/start and offline CLI SIGKILL/restart; see
-`benchmark/evidence/delivery-faults/`. Full-pipeline ENOSPC, sustained scale and
-soak tests remain required before production acceptance.
+`benchmark/evidence/delivery-faults/`. The isolated CLI disk fixture additionally
+checks actual ENOSPC, recovery after space is freed, and corrupt/unsupported-spool
+startup rejection (`benchmark/evidence/app-disk/`). Sustained scale and soak tests
+remain required before production acceptance.

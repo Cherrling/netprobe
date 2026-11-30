@@ -1,0 +1,10 @@
+=== RUN   TestCLIDiskFailureAndCorruption
+    disk_integration_test.go:148: actual ENOSPC stopped CLI with uncertain-write diagnostic; preserved 3 original segments; after freeing space, retained 12 old + 14 new = 26 slots; abandoned temporary bytes=0
+=== RUN   TestCLIDiskFailureAndCorruption/checksum_damage
+    disk_integration_test.go:178: checksum-damaged startup rejected before probing; all committed bytes preserved
+=== RUN   TestCLIDiskFailureAndCorruption/unsupported_payload
+    disk_integration_test.go:201: valid outer checksum with unsupported application payload rejected before probing; files preserved
+--- PASS: TestCLIDiskFailureAndCorruption (0.76s)
+    --- PASS: TestCLIDiskFailureAndCorruption/checksum_damage (0.03s)
+    --- PASS: TestCLIDiskFailureAndCorruption/unsupported_payload (0.03s)
+PASS

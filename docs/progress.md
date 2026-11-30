@@ -281,3 +281,20 @@ harness corrections and reproduction instructions are in
 
 Phase 3 still requires full-pipeline disk exhaustion/corruption and partial INSERT
 faults. All final-schema, Grafana, scale/soak, deployment and report gates remain.
+
+## CLI disk-fault milestone
+
+Added `scripts/test-app-disk.sh` and a full CLI subprocess fixture in a non-root,
+capability-free, network-isolated container. A dedicated 1 MiB tmpfs produces
+actual ENOSPC below the configured spool limit. The CLI exits with a fatal,
+uncertain-write diagnostic while preserving previously retained bytes. After
+freeing space, reopening and running again, old plus new planned slots reconcile
+exactly (12 + 14 = 26 in the retained run). Checksum corruption and valid-checksum
+unsupported payloads reject startup before probing without changing committed
+files. No production code change was needed.
+
+Full vet/unit/race checks passed from local storage; the isolated CLI fixture
+passed with raw evidence in `benchmark/evidence/app-disk/`. Database recovery
+remains covered by the separate delivery-fault suite. Phase 3 still needs partial
+multi-partition INSERT validation; sustained faults/overflow, all database design
+experiments, Grafana, scale/soak and deployment/report gates remain open.
