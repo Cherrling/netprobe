@@ -4,8 +4,9 @@ A Go, ClickHouse-native distributed network quality probe under development.
 Each node will probe independently, retain raw results, buffer outages locally,
 and write directly to ClickHouse. Grafana is the visualization layer.
 
-**Current state:** reproducible database experiments and initial architecture.
-The production probe, durable queue and dashboards are not implemented yet.
+**Current state:** reproducible database experiments, strict configuration loading,
+and the `check`/`version` CLI. The production probe, durable queue and dashboards
+are not implemented yet.
 Do not deploy this revision as a monitoring service.
 
 - [Full project objective](docs/GOAL.md)
@@ -13,6 +14,7 @@ Do not deploy this revision as a monitoring service.
 - [Implementation ledger](docs/progress.md)
 - [Measured database experiment](docs/benchmark.md)
 - [Run the experiments](benchmark/README.md)
+- [Configuration and validation](docs/configuration.md)
 
 The benchmark uses Go 1.27, Python 3 and Docker. Run:
 

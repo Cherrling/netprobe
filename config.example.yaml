@@ -1,0 +1,70 @@
+node:
+  id: hk-01
+  name: Hong Kong 01
+  region: hk
+  provider: example
+
+clickhouse:
+  addresses:
+    - clickhouse.example.com:9440
+  database: netprobe
+  username: hk_writer
+  password: ${CLICKHOUSE_PASSWORD}
+  tls: true
+  # ca_file: /etc/netprobe/ca.pem
+  # server_name: clickhouse.example.com
+  connect_timeout: 5s
+
+writer:
+  batch_size: 1000
+  flush_interval: 5s
+  write_timeout: 10s
+  buffer_batches: 8
+  async_insert: false
+  wait_for_async_insert: true
+
+spool:
+  enabled: true
+  directory: /var/lib/netprobe/spool
+  max_size: 1GiB
+  segment_size: 4MiB
+  overflow_policy: drop_oldest
+
+probe_defaults:
+  mode: continuous
+  interval: 1s
+  timeout: 2s
+  window: 10s
+  payload_size: 56
+
+targets:
+  - id: cloudflare
+    host: 1.1.1.1
+    protocol: icmp
+  - id: ipv6
+    host: 2606:4700:4700::1111
+    protocol: icmp
+    interval: 500ms
+  - id: singapore
+    host: sg.example.com
+    protocol: icmp
+    mode: burst
+    interval: 60s
+    count: 20
+    packet_interval: 100ms
+  - id: singapore-https
+    host: sg.example.com
+    protocol: tcp
+    port: 443
+    interval: 2s
+
+runtime:
+  max_inflight: 4096
+  tcp_workers: 64
+  shutdown_timeout: 15s
+  dns_refresh: 60s
+  icmp_mode: ping
+
+logging:
+  level: info
+  format: json

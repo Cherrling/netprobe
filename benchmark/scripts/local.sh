@@ -9,7 +9,7 @@ cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 cp "$root/go.mod" "$work/"
 cp -r "$root/benchmark" "$work/"
-export GOCACHE="$work/cache" GOMODCACHE="$work/mod" GOTMPDIR="$work/tmp"
+export GOPATH="$work/gopath" GOCACHE="$work/cache" GOMODCACHE="$work/mod" GOTMPDIR="$work/tmp"
 mkdir -p "$GOTMPDIR"
 export CH_USER=bench CH_PASSWORD=local-benchmark-only
 docker run -d --name "$name" --cpus 4 --memory 4g \
@@ -30,6 +30,6 @@ for ((i=0;i<60;i++)); do
 done
 if [[ $ready == 0 ]]; then docker logs "$name"; exit 1; fi
 cd "$work"
-go run ./benchmark/generator "$@" > windows.jsonl
+go run -buildvcs=false ./benchmark/generator "$@" > windows.jsonl
 python3 benchmark/scripts/compare.py windows.jsonl --url "http://127.0.0.1:$port/" --out "$work/results"
 printf 'Retained input and results: %s\n' "$work"

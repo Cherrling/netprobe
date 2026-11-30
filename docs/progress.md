@@ -30,6 +30,25 @@ Do not select a production schema from the small initial experiment alone.
 Runtime work directories are `/tmp/netprobe-work` (Go validation),
 `/tmp/netprobe-bench-first` (original results), and `/tmp/netprobe-windows.jsonl`
 (reproducible generated input). None is needed to reproduce committed evidence.
-The scratch container `netprobe-benchmark` is disposable and only serves this
-task; stop/remove it after capturing results. Shared-memory writes require
+The scratch container `netprobe-benchmark` was removed after capturing results.
+Shared-memory writes require
 sandbox escalation, so build work used local `/tmp` instead of the NFS checkout.
+
+## Configuration milestone
+
+Implemented strict YAML parsing, default/target inheritance, environment password
+expansion and redaction, IDs/address/port validation, scheduling bounds, bounded
+resource settings, and `netprobe check`/`version`. See `docs/configuration.md` and
+`config.example.yaml`. Dependency pinned: go.yaml.in/yaml/v3 v3.0.6, original
+MIT/Apache notices retained in `third_party/`.
+
+Validation from `/tmp/netprobe-work`: `go fmt ./...`, `go vet ./...`,
+`go test ./...`, `go test -race ./...` passed. A 10-second, four-worker config
+fuzz run passed after 180,982 executions. Source tests cover inheritance,
+explicit-zero rejection, unknown/duplicate fields, YAML injection resistance,
+password redaction, malformed input, mode/port/time/resource bounds and the CLI.
+This completes the config/CLI-check subset of Phase 2, not probe execution.
+Linux amd64 and arm64 CLI builds passed with `CGO_ENABLED=0` and
+`-buildvcs=false` (the local validation copy has no Git metadata). The amd64
+binary printed `configuration valid: 4 targets` for the example and
+`netprobe dev` for version. arm64 was cross-compiled, not executed.
