@@ -24,6 +24,7 @@ Grafana and deployment packaging remain open. This is not a production release.
 - [Runtime integration and shutdown](docs/runtime.md)
 - [Persistence and recovery boundaries](docs/reliability.md)
 - [Native writer and candidate table](docs/database.md)
+- [Grafana query work and remaining dashboard requirements](docs/grafana.md)
 
 The benchmark uses Go 1.27, Python 3 and Docker. Run:
 

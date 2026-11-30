@@ -17,7 +17,7 @@ mkdir -p "$work/internal" "$work/certs" "$work/tmp" "$work/data"
 chmod 755 "$work" "$work/certs"
 cp "$repo/go.mod" "$repo/go.sum" "$repo/config.example.yaml" "$work/"
 cp -R "$repo/internal/." "$work/internal/"
-cp -R "$repo/cmd" "$work/"
+cp -R "$repo/cmd" "$repo/grafana" "$work/"
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=netprobe-test-ca \
   -keyout "$work/certs/ca.key" -out "$work/certs/ca.pem" >/dev/null 2>&1
 openssl req -newkey rsa:2048 -nodes -subj /CN=localhost \
@@ -84,7 +84,7 @@ uname -a >> environment.txt
 docker image inspect --format '{{.Id}}' "$image" >> environment.txt
 go build -buildvcs=false -o "$work/netprobe" ./cmd/netprobe
 export NETPROBE_BIN="$work/netprobe"
-go test -race -v -count=1 ./internal/storage/... ./internal/app 2>&1 | tee native.txt
+go test -race -v -count=1 ./internal/storage/... ./internal/app ./grafana/queries 2>&1 | tee native.txt
 # Restart only after all other database tests have joined.
 NETPROBE_CH_CONTAINER="$name" go test -race -v -count=1 -run '^TestProcessCrashAndDatabaseRestart$' ./internal/app 2>&1 | tee restart.txt
 printf 'Retained validation evidence: %s\n' "$work"

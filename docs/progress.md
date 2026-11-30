@@ -315,3 +315,20 @@ immutable-block requirements and server power-loss limitations are recorded in
 database.md. Raw evidence is in `benchmark/evidence/partition-replay/`. Full
 vet/unit/race checks pass from local storage. The broader schema experiments,
 Grafana, sustained faults/soak and deployment/report requirements remain open.
+
+## Grafana query foundation
+
+Added native parameterized SQL for array-based summaries, planned-time buckets
+and algebraic compact-gap counting. Real ClickHouse tests apply physical duplicate
+INSERTs with merges stopped and compare all seven required time ranges to a Go
+raw-data reference. Counts, weighted rates, exact raw quantiles, zero RTT,
+all-failure/unsent NULL handling, unknown IP and empty-range absence match.
+Thirty additional burst slices verify nanosecond and round-boundary clipping.
+A burst prefix-count bug in the initial SQL was found and fixed by these tests.
+
+Full vet/unit/race checks and the real database harness pass. Evidence is in
+`benchmark/evidence/queries/`; semantics and limitations are in docs/grafana.md
+and grafana/queries/README.md. The fixture spans a year but is small, so it gives
+no production long-history performance evidence. Phase 4 remains open: no
+provisioned/importable dashboard or verified Grafana datasource integration yet.
+The broader database, fault, scale/soak and deployment/report gates also remain.
