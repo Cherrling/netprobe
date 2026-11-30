@@ -1,0 +1,15 @@
+goos: linux
+goarch: amd64
+pkg: netprobe/internal/storage
+cpu: Intel(R) Xeon(R) 6966P-C
+BenchmarkEncodeWindow/10-192  	   70598	     14651 ns/op	    3845 B/op	      13 allocs/op
+BenchmarkEncodeWindow/10-192  	   90378	     18194 ns/op	    3844 B/op	      13 allocs/op
+BenchmarkEncodeWindow/10-192  	   82503	     15721 ns/op	    3843 B/op	      13 allocs/op
+BenchmarkEncodeWindow/1000-192         	     937	   1238139 ns/op	  313005 B/op	      14 allocs/op
+BenchmarkEncodeWindow/1000-192         	    1042	   1255657 ns/op	  320843 B/op	      14 allocs/op
+BenchmarkEncodeWindow/1000-192         	    1034	   1306275 ns/op	  331562 B/op	      14 allocs/op
+BenchmarkEncodeWindow/65535-192        	      13	  86384074 ns/op	33912160 B/op	      98 allocs/op
+BenchmarkEncodeWindow/65535-192        	      13	  79057371 ns/op	28211217 B/op	      76 allocs/op
+BenchmarkEncodeWindow/65535-192        	      14	  77290673 ns/op	26782057 B/op	      71 allocs/op
+PASS
+ok  	netprobe/internal/storage	14.392s

@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS {{database}}.events_v1
     kind UInt8,
     run_id FixedString(32),
     record_id UInt64 CODEC(Delta, ZSTD(1)),
+    fragment UInt32 CODEC(ZSTD(1)),
     node LowCardinality(String),
     node_name LowCardinality(String),
     region LowCardinality(String),
@@ -42,5 +43,5 @@ CREATE TABLE IF NOT EXISTS {{database}}.events_v1
 )
 ENGINE = ReplacingMergeTree
 PARTITION BY toYYYYMM(window_start)
-ORDER BY (node, target, window_start, run_id, record_id)
+ORDER BY (node, target, window_start, run_id, record_id, fragment)
 SETTINGS index_granularity = 8192, non_replicated_deduplication_window = 1000

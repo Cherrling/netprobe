@@ -394,6 +394,9 @@ func validateSettings(s Settings) error {
 	if s.Spool.MaxSize < 1<<20 || s.Spool.MaxSize > 1<<40 || s.Spool.SegmentSize < 64<<10 || s.Spool.SegmentSize > s.Spool.MaxSize || s.Spool.SegmentSize > 64<<20 {
 		return errors.New("spool sizes outside bounds")
 	}
+	if uint64(s.Writer.BufferBatches)*uint64(s.Spool.SegmentSize) > 256<<20 {
+		return errors.New("writer buffered batch bytes exceed 256 MiB")
+	}
 	if s.Spool.OverflowPolicy != "drop_oldest" && s.Spool.OverflowPolicy != "drop_newest" {
 		return errors.New("spool.overflow_policy must be drop_oldest or drop_newest")
 	}

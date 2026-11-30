@@ -1,8 +1,8 @@
 # Probe backends
 
 Status: the Linux TCP Connect and ICMP backends are implemented, along with DNS
-cache and collector components, integrated by the [runtime engine](runtime.md). The CLI still
-supports configuration checking and version output only.
+cache and collector components, integrated by the [runtime engine](runtime.md).
+The experimental Linux `run` CLI connects them to durable ClickHouse delivery.
 
 ## TCP Connect
 

@@ -1,16 +1,16 @@
 # netprobe
 
 A Go, ClickHouse-native distributed network quality probe under development.
-Each node will probe independently, retain raw results, buffer outages locally,
-and write directly to ClickHouse. Grafana is the visualization layer.
+Each node probes independently, retains raw results, buffers outages locally,
+and writes directly to ClickHouse. Grafana integration is planned.
 
-**Current state:** reproducible database experiments, strict configuration loading,
-the `check`/`version` CLI, result semantics, a deterministic fixed-rate planner,
-bounded Linux TCP Connect and shared-socket ICMP backends, DNS refresh and window
-collection, integrated by a bounded runtime engine. The native database writer
-and checksummed disk queue are implemented and tested independently. Connecting
-them to the runtime, durable retry and dashboards remains open.
-Do not deploy this revision as a monitoring service.
+**Current state:** the experimental Linux `run` CLI connects bounded TCP/ICMP
+probing, DNS refresh, window collection, durable batching and native ClickHouse
+delivery. `migrate` prints the candidate schema for administrator review and
+application; it does not execute DDL. Three real probe processes have passed
+network outage, restart and disk replay checks against ClickHouse 26.8.
+Production schema selection, lost-ACK/server-restart faults, scale/soak testing,
+Grafana and deployment packaging remain open. This is not a production release.
 
 - [Full project objective](docs/GOAL.md)
 - [Architecture and data semantics](docs/architecture.md)

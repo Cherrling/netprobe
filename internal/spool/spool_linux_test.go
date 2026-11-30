@@ -442,7 +442,7 @@ func TestPostOpenCorruptionPoisonsQueue(t *testing.T) {
 		t.Fatal(err)
 	}
 	file := filepath.Join(o.Directory, q.entries[0].name)
-	if err = os.Truncate(file, headerSize); err != nil {
+	if err = os.Truncate(file, HeaderSize); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = q.Peek(); !errors.Is(err, ErrUncertain) {

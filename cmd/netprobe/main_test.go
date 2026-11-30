@@ -18,7 +18,7 @@ func TestCheckAndVersion(t *testing.T) {
 		{[]string{"check", "--config", "../../config.example.yaml"}, 0, "configuration valid: 4 targets"},
 		{[]string{"version"}, 0, "netprobe dev"},
 		{nil, 2, "usage:"},
-		{[]string{"run"}, 2, "unknown command"},
+		{[]string{"unknown"}, 2, "unknown command"},
 		{[]string{"check", "--password", "do-not-print-me"}, 2, "usage:"},
 		{[]string{"check", "extra"}, 2, "usage:"},
 		{[]string{"check", "--config", "/nonexistent-do-not-print-me"}, 1, "cannot open"},
@@ -46,5 +46,16 @@ func TestInvalidCheck(t *testing.T) {
 	}
 	if out.Len() != 0 || strings.Contains(err.String(), "secret-value") {
 		t.Fatal("unsafe validation output")
+	}
+}
+
+func TestMigrationOnlyPrintsSQL(t *testing.T) {
+	t.Setenv("CLICKHOUSE_PASSWORD", "never-print-this")
+	var out, errOut bytes.Buffer
+	if code := run([]string{"migrate", "--config", "../../config.example.yaml"}, &out, &errOut); code != 0 {
+		t.Fatalf("%d %s", code, errOut.String())
+	}
+	if !strings.Contains(out.String(), "CREATE DATABASE IF NOT EXISTS") || !strings.Contains(out.String(), "fragment UInt32") || strings.Contains(out.String(), "never-print-this") {
+		t.Fatal("invalid migration output")
 	}
 }

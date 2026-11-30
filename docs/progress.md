@@ -7,7 +7,7 @@ The full scope is `GOAL.md`. Checked items require recorded evidence.
 - [x] Define initial architecture and semantics in architecture.md.
 - [ ] Phase 1: deterministic generator; model/codec/layout/query/merge experiments;
   storage report; production schema decision.
-- [ ] Phase 2: strict configuration, scheduler, ICMP/TCP, collector, unit tests.
+- [x] Phase 2: strict configuration, scheduler, ICMP/TCP, collector, unit tests.
 - [ ] Phase 3: native writer, durable bounded spool, deduplication and recovery.
 - [ ] Phase 4: four provisioned Grafana dashboards and verified queries.
 - [ ] Phase 5: scale tests, network fault injection, soak and profiles.
@@ -233,3 +233,30 @@ bounded batch encoding, engine/queue/writer integration and automatic recovery,
 followed by lost-ACK/server-restart fault tests. No end-to-end durability,
 exactly-once, production schema/compression, throughput, Grafana or deployment
 completion is claimed. All remaining GOAL acceptance gates still apply.
+
+## End-to-end pipeline milestone
+
+The Linux CLI now implements `run` and SQL-printing `migrate`. Bounded record/sample
+inbox, versioned framed encoding, stable large-window fragments, fsync persistence
+and independent retry delivery connect the engine to ClickHouse. Startup validates
+retained payloads before probing; offline startup and graceful offline shutdown
+preserve disk data. Stage bounds, overflow, volatile mode and shutdown limits are
+specified in runtime.md and reliability.md. Candidate schema adds `fragment` to
+the replacement key; old experimental tables require manual migration.
+
+Full fmt, vet, unit/race checks and Linux arm64 CLI cross-compilation passed from
+local storage (arm64 not executed). Three real CLI processes completed nine runs
+through a controlled native TCP outage, recovery, graceful restart and disk replay
+on ClickHouse 26.8.51.4, with exact planned/sent SQL reconciliation. The 64 aligned
+target test retained every planned slot. The six isolated ICMP scenarios and
+mixed-protocol engine tests passed again. Framing fuzzing passed 5,230 executions;
+three encoding benchmark repetitions record costs up to 65,535 samples/window.
+Raw evidence is in `benchmark/evidence/pipeline/`; reproduce with the ClickHouse
+and ICMP scripts. The network-switch fixture is not a lost-ACK or server-restart
+fault, and its short runs do not prove sustained throughput or RSS bounds.
+
+Phase 2's core modules and unit tests are implemented. Phase 3 remains open for
+lost ACK, server restart and full-pipeline crash/disk failure validation. Final
+schema experiments, Grafana, scale/soak/profiles, deployment/CI and the full
+engineering acceptance report remain open. Earlier ledger entries are historical
+milestones, not the current CLI availability statement.

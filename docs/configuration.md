@@ -1,13 +1,18 @@
 # Configuration
 
-Implementation status: the loader and `check`/`version` CLI are implemented.
-The runtime engine executes probes as a library; CLI `run` and database
-migrations are not yet available in this revision. A valid configuration does not prove network access or database rights.
+The Linux CLI supports `check`, `version`, `migrate` and `run`. A valid
+configuration does not prove network access or database rights. `migrate` prints
+initial database/table DDL without contacting ClickHouse; an administrator must
+apply it separately. It does not upgrade existing experimental tables. `run`
+uses INSERT privileges and never performs DDL. See [runtime](runtime.md).
 
 ```sh
 export CLICKHOUSE_PASSWORD='your-password'
 netprobe check --config config.example.yaml
 netprobe version
+netprobe migrate --config config.example.yaml > schema.sql
+# Apply reviewed schema.sql with an administrator account before running.
+netprobe run --config config.example.yaml
 ```
 
 `check` reads at most 1 MiB, resolves defaults, and validates every target before
@@ -77,11 +82,13 @@ used by each target. Up to 10,000 targets are accepted for controlled stress tes
   timeout defaults to 5 s and is limited to 1 ms–1 min. TLS is explicit; CA path
   and server name require TLS. CA path must be absolute. There is no insecure
   certificate-verification switch.
-- Writer defaults: 1,000 windows/batch, 5 s flush, 10 s write timeout, 8 buffered
+- Writer defaults: 1,000 records/batch, 5 s flush, 10 s write timeout, 8 buffered
   batches. Batch size is 1–10,000; buffer is 1–1,024 batches. Flush timeout is
   1 ms–1 min and write timeout is 1 ms–5 min. Client batching is the default;
   asynchronous INSERT is opt-in and requires `wait_for_async_insert: true`.
   Disabling acknowledgement would conflict with durable spool deletion.
+  `buffer_batches * spool.segment_size` must not exceed 256 MiB. This bounds
+  queued encoded payload capacity, not total process RSS.
 - Spool defaults: enabled, `/var/lib/netprobe/spool`, 1 GiB maximum, 4 MiB segments,
   `drop_oldest`. `drop_newest` is also accepted. Sizes use integer `B`, `KiB`, `MiB`
   or `GiB`; maximum storage is 1 MiB–1 TiB, segment is 64 KiB–64 MiB and no larger
@@ -99,7 +106,11 @@ used by each target. Up to 10,000 targets are accepted for controlled stress tes
 - Logging supports `debug`, `info`, `warn`, `error` and `json`/`text`, defaulting
   to `info` and `json`. No HTTP management or metrics listener is configured.
 
-The writer and runtime additions make bounded queues, operations, DNS refresh
-and socket mode explicit. Writer and spool configuration are not yet connected
-to a run command. The spool library enforces a further 4,096-file bound and accounts for rounded data
-blocks; see [reliability](reliability.md) and the implementation ledger.
+Segment size also bounds each encoded batch, including its 84-byte disk header,
+even when the spool is disabled. Large windows are split into stable fragments.
+The collector and runtime output inbox each have a separate
+`max_buffered_samples` budget. The inbox also has `max(1024, 2*target_count)`
+record slots. These budgets do not include the serializer or native driver.
+The spool enforces a further 4,096-file bound and accounts for rounded data
+blocks; see [reliability](reliability.md). Disabled spool mode creates no queue
+directory and cannot recover buffered data after process termination.

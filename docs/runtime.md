@@ -1,86 +1,98 @@
-# Runtime engine
+# Runtime and delivery lifecycle
 
-`internal/engine.Run` now executes the scheduler, DNS cache, TCP/ICMP backends and
-collector together. It accepts a validated configuration, context, structured
-logger and a buffered `model.Record` output channel. The caller owns channel
-closure after Run returns. The native writer and disk queue have separate
-integration tests. The CLI remains `check`/`version` until those components are
-connected; this component is not yet a deployable standalone monitoring service.
+The experimental Linux `netprobe run --config config.example.yaml` command
+connects scheduling, DNS, TCP/ICMP, window collection, bounded encoding, disk spool
+and native ClickHouse delivery. First print and review the candidate schema with
+`netprobe migrate --config config.example.yaml`; an administrator must apply it.
+The runtime account needs INSERT, not DDL. The spool parent directory must exist
+and be writable by the service user. See [configuration](configuration.md) and
+[database compatibility](database.md) before using existing experimental tables.
+
+Startup opens the native writer without requiring a reachable database, locks the
+spool, checks checksums and validates every retained payload before starting
+probes. Invalid committed data is preserved and startup fails visibly. Recovery
+can take time proportional to retained bytes. Database unavailability alone does
+not prevent probing or local persistence.
 
 ## Scheduling and admission
 
 One timer drives fixed-rate scheduling, waking at least once per second for
 clock-step detection and loss reporting. No database call occurs in the loop.
-Each enabled transport has one result receiver; transport implementations retain
-their bounded event loops. A shared in-flight counter covers both protocols,
-including completed results waiting in the engine's bounded completion channel.
-The TCP backend additionally enforces `tcp_max_inflight`.
+Each enabled transport has one result receiver and bounded event loops. A shared
+in-flight counter covers both protocols, including completed results waiting in
+the engine's bounded completion channel. TCP additionally enforces
+`tcp_max_inflight`.
 
-A dispatch reads the current DNS snapshot and reserves a collector slot before
-submission. The request pins that IP. An unresolved name becomes an unsent
-DNS_ERROR. Capacity rejection becomes NOT_SENT; global admission and collector
-exhaustion can be recorded as compact missing ranges. Other submission failures
-become LOCAL_ERROR. Backend results are checked against reservations and unexpected
-backend termination stops the engine visibly.
+Dispatch reads a DNS snapshot and reserves a collector slot before submission.
+Each request pins that IP. An unresolved name becomes unsent DNS_ERROR. Capacity
+rejection becomes NOT_SENT; admission or collector exhaustion can become compact
+missing ranges. Other submission failures become LOCAL_ERROR. Unexpected backend
+termination stops the engine visibly. DNS workers, refresh, expiry and lookup
+timeouts are bounded; literal IPs bypass DNS.
 
-DNS refresh uses `dns_workers` (default 4, 1–64), `dns_lookup_timeout` (default 5 s,
-1 ms–1 min) and `dns_refresh`. For many unique slow-resolving names, provision
-sufficient DNS concurrency for the requested refresh rate. The cache bounds stale
-answers even if demand exceeds its lookup capacity. Literal IPs bypass DNS.
+## Stage bounds and pressure
 
-The collector is limited by `max_buffered_samples`, default 262,144, validated
-between `max_inflight` and 1,000,000. It includes reserved and completed samples
-until the window is transferred. This is a sample-count bound, not a measured
-byte/RSS guarantee. The persistence layer must separately bound retained output
-and INSERT batches by their memory cost; that integration remains outstanding.
+`engine.Run` accepts a nonblocking `func(model.Record) bool` sink. The application
+uses `storage.Inbox.TryPut`, transferring ownership of immutable records on true.
+False drops the newest record with explicit record/slot counts and planned range.
+This callback must never perform I/O or block the scheduler.
 
-## Output pressure and data loss
+| Stage | Bound |
+|---|---|
+| Collector, including pending reservations | `runtime.max_buffered_samples` |
+| Output inbox | A separate `max_buffered_samples` sample budget and `max(1024, 2*target_count)` record slots |
+| Assembler | One source record, at most 64 MiB of encoded frames, and one pending batch |
+| Encoded queue | `writer.buffer_batches`; capacity × segment size ≤ 256 MiB |
+| Each batch | Segment size minus 84-byte disk header, configured record count, ≤ 262,144 samples |
+| Disk queue | Configured allocated-byte cap and 4,096 files |
+| Delivery | One decoded batch and one serialized native operation |
 
-An output channel can contain windows, compact missing ranges and clock changes.
-Every record keeps its run/record identity for eventual durable retry. Channel
-sends are nonblocking. If full, the engine drops the newest record, counts the
-lost records and affected planned slots, and accumulates their planned time range.
-Warnings are aggregated to at most once per second during operation and flushed
-on exit. No per-success INFO log is written. Clock records have zero probe slots
-but still count as lost records if discarded.
+The assembler, persistence and delivery workers run independently. Database
+outages do not block fsync of newly encoded batches. Full upstream buffers can
+still cause explicit loss while probes continue. Gaps have zero raw samples but
+consume record slots; arbitrarily long missed ranges stay compact.
 
-This in-memory overflow rule is separate from the disk spool overflow
-policy (see [queue recovery](reliability.md)); the queue is not yet connected.
-Output-channel acceptance is **not** database acknowledgement or durability.
-The engine cannot preserve unbounded data when its consumer stops. Tests verify
-that retained plus explicitly dropped slot counts equal generated slots while
-probing continues against a real local TCP service.
+These are stage bounds, not a measured total RSS guarantee. Slice capacity,
+encoder scratch space, native driver buffers, sockets and runtime overhead add
+memory. Collector and inbox budgets are separate. See [reliability](reliability.md)
+for durable overflow, retry identity and disk-disabled semantics. Inbox acceptance
+and encoded-record counts do not mean durable persistence or database success.
 
 ## Shutdown and observability
 
-Cancellation first stops dispatch, seals partial windows, then closes transport
-backends and the DNS cache. Result receivers continue draining accepted operations,
-including cancellations with their actual sent flag. Collector windows become
-available only after all their reservations terminate. One configured shutdown
-timer covers sealing/collection and backend/cache cleanup. Expiration returns an
-error and logs outstanding/unconfirmed counts and an enclosing time range; it
-does not claim unconfirmed observations were retained.
+SIGINT/SIGTERM first stops dispatch. The engine seals partial windows, closes
+transports and DNS, and drains actual accepted outcomes, preserving their sent
+flags. After engine completion the application closes the inbox. Encoding and
+persistence drain it before storage exits. Healthy delivery drains disk backlog;
+if the database remains unavailable after input is persisted, files may remain
+for restart without claiming successful delivery.
 
-The engine reports startup, periodic status, loss summaries and shutdown. Status
-includes in-flight operations, buffered samples, successful/sent outcomes, network
-and probe failures, maximum scheduling delay and DNS counters. Returned stats also
-include submitted operations, emitted/dropped records and high-water marks.
-Writer latency, spool occupancy and confirmed database delivery require the next
-pipeline stage; emitted-record counters must not be read as INSERT success.
+One overall application shutdown deadline covers producer and storage cleanup.
+The CLI also starts a signal watchdog, covering startup/recovery before the
+application loop is available. A second signal uses the default process behavior.
+At deadline the CLI exits with failure and reports known retained/queued counters
+plus explicitly unknown unconfirmed probe counts. In-memory records are not
+crash durable. A blocked kernel I/O operation may outlive the library return;
+process exit is the CLI's final boundary, not a real-time disk/power guarantee.
+
+Structured logs include engine outcomes, scheduling delay, DNS counters, bounded
+loss summaries, storage retries, delivered counts, maximum write latency and disk
+occupancy. Loss warnings aggregate once per second and flush at exit; status is
+periodic rather than per-success. Eviction, volatile loss and uncertain I/O are
+reported separately. There is no HTTP management listener.
 
 ## Verification
 
-Current-source `go fmt ./...`, `go vet ./...`, `go test ./...` and
-`go test -race ./...` passed from a local source copy. Real loopback tests cover
-continuous and burst TCP, complete shutdown accounting, a stalled output consumer,
-collector exhaustion, a slow target alongside a successful target, and preserving
-sent cancellation results. Envelope range tests check continuous/burst arithmetic
-and overflow handling. Linux arm64 test compilation was checked, not executed.
+Full fmt/vet/unit/race checks pass from local storage; Linux arm64 is
+cross-compiled, not executed. Loopback tests cover burst/continuous TCP, output
+pressure, capacity exhaustion, cancellation and target isolation. The isolated
+`NETPROBE_RACE=1 bash scripts/test-icmp.sh` workflow checks mixed TCP/ICMP IPv4/v6
+and the six ICMP privilege/error scenarios without public probe targets.
 
-The container workflow `NETPROBE_RACE=1 bash scripts/test-icmp.sh` also exercises
-the full engine with TCP, ICMP IPv4 and ICMP IPv6 together as a non-root user,
-without network access beyond loopback. It retains test logs and environment
-metadata in the printed temporary directory. Recorded evidence is in
-`benchmark/evidence/engine/`. These tests establish pipeline
-behavior up to the output channel; they do not establish ClickHouse outage
-recovery, spool durability, high-scale fairness or long-duration stability.
+`bash scripts/test-clickhouse.sh` additionally builds and runs three real CLI
+processes against ClickHouse 26.8.51.4 through a controlled TCP outage, recovery,
+graceful offline restart and disk replay. Their exact planned/sent totals match
+logical database samples. A 64-target aligned-window test checks the inbox avoids
+normal synchronized-output loss. Evidence is in `benchmark/evidence/pipeline/`.
+Lost database ACK, server-process restart, full-pipeline SIGKILL/ENOSPC, sustained
+scale and soak tests remain required before production acceptance.

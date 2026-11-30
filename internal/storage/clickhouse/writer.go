@@ -172,7 +172,7 @@ func (w *Writer) Write(ctx context.Context, batchID string, records []model.Reco
 		if err != nil {
 			return err
 		}
-		key := fmt.Sprintf("%s/%s/%d", r.Node, r.RunID, r.RecordID)
+		key := fmt.Sprintf("%s/%s/%d/%d", r.Node, r.RunID, r.RecordID, r.Fragment)
 		if seen[key] {
 			return errors.New("duplicate observation identity within batch")
 		}
@@ -202,3 +202,6 @@ func (w *Writer) Write(ctx context.Context, batchID string, records []model.Reco
 	}
 	return nil
 }
+
+// ValidateRecord checks a record before it crosses the durable boundary.
+func ValidateRecord(record model.Record) error { _, err := makeRow(record); return err }

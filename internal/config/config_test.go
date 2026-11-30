@@ -112,6 +112,7 @@ func TestRejectInvalidConfiguration(t *testing.T) {
 		"zero batch":         base + "writer:\n  batch_size: 0\n",
 		"zero queue":         base + "writer:\n  buffer_batches: 0\n",
 		"no tls ca":          strings.Replace(base, "addresses: [localhost:9000]", "addresses: [localhost:9000]\n  ca_file: /tmp/ca.pem", 1),
+		"batch memory limit": base + "writer:\n  buffer_batches: 65\n",
 		"spool segment max":  base + "spool:\n  segment_size: 65MiB\n",
 		"spool too small":    base + "spool:\n  max_size: 1KiB\n",
 		"spool unit":         base + "spool:\n  max_size: 1GB\n",

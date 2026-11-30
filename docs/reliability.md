@@ -1,10 +1,9 @@
 # Persistence and delivery
 
-The Linux `internal/spool` queue is implemented and tested independently.
-The native ClickHouse writer is also tested independently; batch encoding and
-engine-to-spool integration are not implemented yet. The CLI still cannot run a
-durable monitoring pipeline.
-This document distinguishes the queue's verified behavior from intended delivery.
+The Linux `run` command connects the engine, bounded batch encoder, durable
+`internal/spool` queue and native ClickHouse writer. Queue component fault tests
+and real process recovery tests cover different boundaries; neither establishes
+exactly-once ingestion. See [runtime](runtime.md) for lifecycle and stage budgets.
 
 ## Durable boundary
 
@@ -25,7 +24,7 @@ header and payload. Full timestamps preserve nanosecond precision and backward
 clock ranges supplied in sorted order. CRC32C detects accidental damage; it does
 not authenticate data against someone who can modify the private directory.
 
-The intended writer order is persist → INSERT → acknowledged success → Ack.
+The writer order is persist → INSERT → acknowledged success → Ack.
 Ack removes only the oldest identified batch and syncs the directory. An old
 acknowledgement cannot remove a different batch. If overflow evicted an in-flight
 batch, its later Ack returns ErrNotFound. A successful INSERT whose acknowledgement
@@ -46,7 +45,7 @@ file. The file limit may be reached before the byte budget for small batches.
 
 A segment cannot exceed the configured segment size including its header, with
 a hard maximum of 64 MiB to bound each replay allocation.
-An oversized batch is rejected before eviction; the future batching layer must
+An oversized batch is rejected before eviction; the batching layer must
 split batches by encoded bytes as well as record count. No record is silently
 split by the queue.
 
@@ -90,7 +89,7 @@ returned no ID, or an acknowledged deletion already happened. Recovery reconcile
 actual files and syncs the directory before allowing replay. Callers must avoid
 manufacturing a new batch identity for an uncertain existing append.
 
-Unflushed engine windows and output-channel entries are still volatile. Explicit
+Unflushed engine windows and output-inbox entries are still volatile. Explicit
 overflow, disk failure, corrupt storage and machine/storage loss limit retention.
 Crash guarantees depend on the filesystem and hardware honoring fsync. SIGKILL
 tests establish process-crash behavior; they do not simulate power loss.
@@ -140,3 +139,52 @@ Raw results are in `benchmark/evidence/spool/benchmark.txt`. This is a local
 Append/Ack measurement, not INSERT throughput, replay decoding, worst-case disk
 latency or a power-loss durability test. The spread and fsync cost support
 batching observations rather than persisting each probe individually.
+
+## Integrated encoding and delivery
+
+Payload format `NPBATCH1` contains a bounded record count and length/sample-count
+framed JSON records. It preserves nanosecond source timing and raw RTT before the
+native writer's documented microsecond conversion. Oversized windows split into
+stable fragment ordinals before persistence. Decoding rejects unknown fields,
+invalid counts, duplicate identities and inconsistent metadata; sample limits
+are enforced before allocating result arrays. Startup validates every retained
+payload one segment at a time before probing, preserving unsupported or invalid
+committed files for recovery. Such files cannot be silently evicted by new data.
+
+An assembler feeds a bounded encoded queue. A separate persistence worker fsyncs
+batches while the delivery worker retries the oldest durable batch. No database
+availability check gates probe startup. Delivery retries retain the exact batch
+ID and ordering, with jittered exponential delays from roughly 125–250 ms up to
+8–16 s. Only successful acknowledged writes allow disk deletion. Uncertain disk
+I/O stops the pipeline visibly; it does not assign a new identity and continue.
+
+Overflow follows the configured oldest/newest policy and reports records, slots
+and planned ranges. An evicted in-flight batch may still reach ClickHouse; its
+retention-loss report is conservative, not proof of database absence. Memory
+pressure upstream drops newest records with separate accounting. Warnings are
+aggregated once per second and flushed on exit. Disk-disabled mode keeps a stable
+retry identity only within the process and reports volatile data left at shutdown.
+
+After all input is persisted, an unsuccessful final database attempt can end a
+normal offline shutdown with files retained for restart. This differs from an
+unconfirmed disk write or volatile-buffer loss. Physical INSERT duplication is
+possible after an ambiguous database result; queries must logically deduplicate.
+
+## Pipeline evidence
+
+`benchmark/evidence/pipeline/` records three real CLI processes, each with its own
+node identity and spool, through a controlled native TCP outage, recovery,
+offline graceful restart and subsequent disk replay on ClickHouse 26.8.51.4.
+All nine process runs reconcile their planned/sent counters with FINAL database
+samples and leave empty spools after recovery. A separate 64-target aligned-window
+test confirms no normal burst loss through the bounded inbox. Unit/race tests
+cover 50-batch recovery, both overflow policies, flush timing, cancellation,
+volatile mode and rejection of invalid durable payloads.
+
+This network switch does not emulate a lost server ACK or restart the database
+process. Full-pipeline SIGKILL, disk-full, long outage and soak tests remain open;
+existing queue-level SIGKILL/ENOSPC evidence is not a substitute for them.
+The 10-second framing fuzz run completed 5,230 executions without failure.
+Encoding-only benchmarks include validation: 10 samples took 14.7–18.2 µs,
+1,000 took 1.24–1.31 ms, and 65,535 took 77.3–86.4 ms across three runs.
+They measure neither fsync nor database throughput or sustained process RSS.

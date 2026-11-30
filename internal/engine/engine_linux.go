@@ -44,13 +44,12 @@ type loss struct {
 	first, last    time.Time
 }
 
-// Run requires a validated configuration and a buffered output channel owned by
-// the caller. It never waits for output consumption. Overflow drops newest records
-// with loss counts and time ranges in structured logs. The caller closes output
-// after Run returns, and is responsible for durable buffering and acknowledgement.
-func Run(ctx context.Context, cfg *config.Config, output chan<- model.Record, logger *slog.Logger) (stats Stats, retErr error) {
-	if ctx == nil || cfg == nil || output == nil || cap(output) == 0 {
-		return stats, errors.New("engine requires context, configuration and buffered output")
+// Run requires validated configuration and a nonblocking ownership-transfer
+// callback. False rejects a record with explicit loss accounting. The caller
+// closes its inbox after Run returns and owns persistence/acknowledgement.
+func Run(ctx context.Context, cfg *config.Config, output func(model.Record) bool, logger *slog.Logger) (stats Stats, retErr error) {
+	if ctx == nil || cfg == nil || output == nil {
+		return stats, errors.New("engine requires context, configuration and nonblocking output")
 	}
 	if cfg.Runtime.MaxInflight < 1 || cfg.Runtime.MaxInflight > 65535 || cfg.Runtime.MaxBufferedSamples < cfg.Runtime.MaxInflight || cfg.Runtime.MaxBufferedSamples > 1000000 || time.Duration(cfg.Runtime.ShutdownTimeout) <= 0 {
 		return stats, errors.New("invalid engine resource limits")
@@ -163,10 +162,9 @@ func Run(ctx context.Context, cfg *config.Config, output chan<- model.Record, lo
 		}
 	}
 	emit := func(record model.Record) error {
-		select {
-		case output <- record:
+		if output(record) {
 			stats.Records++
-		default:
+		} else {
 			first, last, slots, err := record.Bounds()
 			if err != nil {
 				return err

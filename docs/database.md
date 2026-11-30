@@ -1,8 +1,8 @@
 # Native writer and candidate event table
 
-The native writer is implemented as a component. The disk queue and engine are
-not connected to it yet; batch encoding/replay, CLI run/migrate, operational
-retry/shutdown and dashboards remain outstanding. The table in
+The native writer is connected to the engine through bounded batching and the
+durable disk queue. The Linux CLI implements `run` and SQL-printing `migrate`;
+Grafana and production deployment remain outstanding. The table in
 `internal/storage/clickhouse/schema.sql` is a tested **candidate**, not a final
 production schema selection or a migration guarantee for deployed data.
 
@@ -11,8 +11,8 @@ production schema selection or a migration guarantee for deployed data.
 The module pins `github.com/ClickHouse/clickhouse-go/v2 v2.51.0`, using the native
 API, TCP transport, LZ4 transport compression and one pooled connection per writer.
 It does not use database/sql or HTTP. A batch contains at most 10,000 records and
-262,144 samples; each window contains at most 65,535 samples. Configuration-driven
-batch/byte splitting belongs to the still-pending pipeline integration.
+262,144 samples; each window contains at most 65,535 samples. The pipeline also limits encoded bytes to the configured segment
+size and splits oversized windows into stable fragments before persistence.
 
 Operations are serialized with cancellable admission. The write timeout covers
 waiting for admission, conversion and the database operation. Cancellation closes
@@ -81,10 +81,21 @@ Clock records retain both sides of a backwards change.
 ## Candidate layout and duplicate semantics
 
 The candidate uses ReplacingMergeTree, monthly partitions and sorting by
-`(node, target, window_start, run_id, record_id)`. Immutable record identity
+`(node, target, window_start, run_id, record_id, fragment)`. Immutable record identity
 survives retries, rebatching and process restart. A repeated observation must keep
 the same sort-key fields and payload. Reusing an identity for different content
 violates this contract; database accounts are not treated as adversarial writers.
+
+The `fragment UInt32` column distinguishes immutable pieces of one window.
+Fragmentation preserves all sample sequences and the original window start.
+Queries aggregate sample counts and raw successful RTTs across fragments, rather
+than averaging per-fragment means. Tests retry two fragments under the same and
+new batch tokens and retain exactly nine samples in two logical rows.
+
+`migrate` uses initial `CREATE ... IF NOT EXISTS` statements. It will not add
+`fragment` or change the sorting key of an older experimental table. Such tables
+require an administrator-planned migration before this revision can write them;
+no automatic destructive replacement is performed.
 
 Replacement during background merges is eventual. Correctness queries must use
 FINAL or equivalent logical deduplication **before** expanding arrays or summing
@@ -149,5 +160,8 @@ logical records. These are fixture correctness counts, not throughput results.
 
 Raw evidence is in `benchmark/evidence/native/`. Full fmt/vet/test/race checks
 run from local storage; Linux arm64 cross-compilation is checked without execution.
-Actual lost server ACK, database process restart during delivery, disk-spool replay,
-long outages, large-scale concurrency and Grafana compatibility remain open.
+The newer end-to-end pipeline evidence is in `benchmark/evidence/pipeline/`
+and covers disk-spool replay against 26.8.51.4 only. The earlier 24.8 run predates
+fragmentation and pipeline integration. Actual lost server ACK, database process
+restart during delivery, long outages, large-scale concurrency and Grafana
+compatibility remain open.

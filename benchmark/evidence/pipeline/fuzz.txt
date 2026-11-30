@@ -1,0 +1,8 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/2 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 2/2 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 5230 (1742/sec), new interesting: 1 (total: 3)
+fuzz: elapsed: 6s, execs: 5230 (0/sec), new interesting: 1 (total: 3)
+fuzz: elapsed: 9s, execs: 5230 (0/sec), new interesting: 1 (total: 3)
+fuzz: elapsed: 11s, execs: 5230 (0/sec), new interesting: 1 (total: 3)
+PASS
+ok  	netprobe/internal/storage	11.087s

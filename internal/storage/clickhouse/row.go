@@ -21,6 +21,7 @@ type row struct {
 	Kind             uint8     `ch:"kind"`
 	RunID            string    `ch:"run_id"`
 	RecordID         uint64    `ch:"record_id"`
+	Fragment         uint32    `ch:"fragment"`
 	Node             string    `ch:"node"`
 	NodeName         string    `ch:"node_name"`
 	Region           string    `ch:"region"`
@@ -81,6 +82,7 @@ func makeRow(record model.Record) (row, error) {
 		out.Kind = 1
 		out.RunID = w.RunID
 		out.RecordID = w.ID
+		out.Fragment = w.Fragment
 		out.Node = w.Node
 		out.NodeName = w.NodeName
 		out.Region = w.Region

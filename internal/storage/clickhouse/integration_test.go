@@ -204,6 +204,28 @@ func TestNativeIntegration(t *testing.T) {
 	}
 	t.Logf("async replay raw rows=%d, deduplicated rows=%d", count(false), count(true))
 
+	t.Run("window_fragments_survive_replacement", func(t *testing.T) {
+		r := fixture(0)[0]
+		left, right := *r.Window, *r.Window
+		left.ID = 10000
+		right.ID = 10000
+		right.Fragment = 1
+		left.Results = left.Results[:4]
+		right.Results = right.Results[4:]
+		pieces := []model.Record{{Window: &left}, {Window: &right}}
+		for _, token := range []int{5000, 5000, 5001} {
+			if err := writers[0].Write(ctx, fmt.Sprintf("%032x", token), pieces); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var rows, samples, parts uint64
+		if err := admin.QueryRow(ctx, "SELECT count(),sum(length(status)),uniqExact(fragment) FROM "+database+".events_v1 FINAL WHERE record_id=10000").Scan(&rows, &samples, &parts); err != nil {
+			t.Fatal(err)
+		}
+		if rows != 2 || samples != 9 || parts != 2 {
+			t.Fatalf("fragments collapsed: rows=%d samples=%d parts=%d", rows, samples, parts)
+		}
+	})
 	t.Run("auth_and_tls_rejection", func(t *testing.T) {
 		wrong := c
 		wrong.Password = "must-not-appear-in-errors"

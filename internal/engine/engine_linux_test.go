@@ -94,7 +94,7 @@ func startEngine(t *testing.T, c *config.Config, out chan model.Record, logs io.
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan outcome, 1)
 	go func() {
-		stats, err := Run(ctx, c, out, slog.New(slog.NewJSONHandler(logs, nil)))
+		stats, err := Run(ctx, c, channelOutput(out), slog.New(slog.NewJSONHandler(logs, nil)))
 		done <- outcome{stats, err}
 	}()
 	t.Cleanup(cancel)
@@ -222,11 +222,11 @@ func TestCollectorExhaustionBecomesNotSent(t *testing.T) {
 }
 func TestInvalidOutputAndStartupFailure(t *testing.T) {
 	c := configuration(t, 80)
-	if _, err := Run(context.Background(), c, make(chan model.Record), nil); err == nil {
-		t.Fatal("unbuffered output accepted")
+	if _, err := Run(context.Background(), c, nil, nil); err == nil {
+		t.Fatal("nil output accepted")
 	}
 	c.Targets[0].Protocol = "unsupported"
-	if _, err := Run(context.Background(), c, make(chan model.Record, 1), nil); err == nil {
+	if _, err := Run(context.Background(), c, channelOutput(make(chan model.Record, 1)), nil); err == nil {
 		t.Fatal("unsupported protocol accepted")
 	}
 }
@@ -340,6 +340,17 @@ func TestActiveCancellationAndTargetIsolation(t *testing.T) {
 			}
 		case <-deadline.C:
 			t.Fatal("slow target blocked fast target")
+		}
+	}
+}
+
+func channelOutput(out chan<- model.Record) func(model.Record) bool {
+	return func(r model.Record) bool {
+		select {
+		case out <- r:
+			return true
+		default:
+			return false
 		}
 	}
 }

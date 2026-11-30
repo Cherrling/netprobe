@@ -9,8 +9,10 @@ import (
 // be preserved verbatim by spool replay; retries do not create new identities.
 // Actual and planned wall times remain separate (including negative clock steps).
 type Window struct {
-	RunID                            string
-	ID                               uint64
+	RunID string
+	ID    uint64
+	// Fragment distinguishes size-bounded pieces of the same immutable window.
+	Fragment                         uint32
 	Node, NodeName, Region, Provider string
 	Target, Host, Protocol, Mode     string
 	Port                             uint16

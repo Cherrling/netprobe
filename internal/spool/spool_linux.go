@@ -21,7 +21,8 @@ import (
 	"time"
 )
 
-const headerSize = 84
+// HeaderSize is the fixed on-disk overhead reserved before an encoded batch.
+const HeaderSize = 84
 const maxFiles = 4096
 const magic = "NPQUEUE1"
 
@@ -88,7 +89,7 @@ type Queue struct {
 // Corrupt committed segments are preserved and cause startup failure.
 func Open(opts Options) (*Queue, Recovery, error) {
 	var recovery Recovery
-	if !filepath.IsAbs(opts.Directory) || opts.SegmentBytes < headerSize+1 ||
+	if !filepath.IsAbs(opts.Directory) || opts.SegmentBytes < HeaderSize+1 ||
 		opts.MaxBytes < opts.SegmentBytes || opts.MaxBytes > 1<<40 || opts.SegmentBytes > 64<<20 ||
 		(opts.OverflowPolicy != "drop_oldest" && opts.OverflowPolicy != "drop_newest") {
 		return nil, recovery, errors.New("invalid spool options")
@@ -257,7 +258,7 @@ func (q *Queue) Append(b Batch) (id string, loss Loss, err error) {
 		err = errors.New("invalid spool batch")
 		return
 	}
-	size := int64(headerSize) + int64(len(b.Payload))
+	size := int64(HeaderSize) + int64(len(b.Payload))
 	if size > q.opts.SegmentBytes {
 		err = ErrTooLarge
 		return
@@ -414,6 +415,30 @@ func (q *Queue) Usage() (bytes int64, batches int) {
 	return q.bytes, len(q.entries)
 }
 
+// CheckPayloads validates retained application payloads before accepting new
+// writes. It reads one segment at a time; the callback must not retain payloads
+// or call Queue methods. A validation failure never deletes a segment.
+func (q *Queue) CheckPayloads(validate func(Batch) error) error {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if err := q.state(); err != nil {
+		return err
+	}
+	if validate == nil {
+		return errors.New("missing spool payload validator")
+	}
+	for _, head := range q.entries {
+		item, err := q.read(head.name, head.seq, head.batch.ID, true)
+		if err != nil {
+			return q.poison(err)
+		}
+		if err = validate(item.batch); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (q *Queue) Close() error {
 	q.mu.Lock()
 	defer q.mu.Unlock()
@@ -427,7 +452,7 @@ func (q *Queue) Close() error {
 }
 
 func encodeHeader(seq uint64, b Batch) []byte {
-	h := make([]byte, headerSize)
+	h := make([]byte, HeaderSize)
 	copy(h, magic)
 	binary.LittleEndian.PutUint64(h[8:], seq)
 	raw, _ := hex.DecodeString(b.ID)
@@ -453,16 +478,16 @@ func (q *Queue) read(name string, seq uint64, id string, payload bool) (entry, e
 	if err != nil {
 		return ent, err
 	}
-	if !st.Mode().IsRegular() || st.Sys().(*syscall.Stat_t).Nlink != 1 || st.Mode().Perm()&0077 != 0 || st.Size() < headerSize+1 || st.Size() > q.opts.SegmentBytes {
+	if !st.Mode().IsRegular() || st.Sys().(*syscall.Stat_t).Nlink != 1 || st.Mode().Perm()&0077 != 0 || st.Size() < HeaderSize+1 || st.Size() > q.opts.SegmentBytes {
 		return ent, fmt.Errorf("invalid spool segment %s", name)
 	}
-	var h [headerSize]byte
+	var h [HeaderSize]byte
 	if _, err = io.ReadFull(f, h[:]); err != nil {
 		return ent, err
 	}
 	length := binary.LittleEndian.Uint64(h[72:])
 	if string(h[:8]) != magic || binary.LittleEndian.Uint64(h[8:]) != seq ||
-		hex.EncodeToString(h[16:32]) != id || length != uint64(st.Size()-headerSize) ||
+		hex.EncodeToString(h[16:32]) != id || length != uint64(st.Size()-HeaderSize) ||
 		binary.LittleEndian.Uint32(h[40:]) >= 1e9 || binary.LittleEndian.Uint32(h[52:]) >= 1e9 {
 		return ent, fmt.Errorf("invalid spool header %s", name)
 	}
