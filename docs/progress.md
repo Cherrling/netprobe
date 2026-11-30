@@ -123,3 +123,14 @@ serial exhaustion. High-rate ICMP/long-duration/netem tests remain open.
 Next: periodic DNS resolution, immutable window collection, runtime orchestration,
 then native writing/spool integration. Database schema/dedup experiments and all
 remaining acceptance requirements still apply; no end-to-end run claim is made.
+
+## DNS cache milestone
+
+Implemented a bounded asynchronous resolver with shared hostname entries, literal
+IP bypass, periodic refresh, stable address selection, explicit expiration and
+immediate invalidation on lookup failure. Lookup workers are bounded and cancelled
+on close. Probe dispatch reads snapshots rather than performing DNS inline.
+Unit tests and a real loopback UDP DNS fixture cover successful resolution,
+SERVFAIL, changing addresses, shared names, expiry and worker limits. Formatting,
+vet, tests and race checks passed in the local validation copy. See
+`docs/resolution.md`; runtime wiring remains outstanding.
