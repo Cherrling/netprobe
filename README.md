@@ -5,8 +5,9 @@ Each node will probe independently, retain raw results, buffer outages locally,
 and write directly to ClickHouse. Grafana is the visualization layer.
 
 **Current state:** reproducible database experiments, strict configuration loading,
-and the `check`/`version` CLI. The production probe, durable queue and dashboards
-are not implemented yet.
+the `check`/`version` CLI, result semantics and a deterministic fixed-rate planner.
+The socket backends, runtime loop, durable queue and dashboards are not implemented
+yet.
 Do not deploy this revision as a monitoring service.
 
 - [Full project objective](docs/GOAL.md)
@@ -15,6 +16,7 @@ Do not deploy this revision as a monitoring service.
 - [Measured database experiment](docs/benchmark.md)
 - [Run the experiments](benchmark/README.md)
 - [Configuration and validation](docs/configuration.md)
+- [Scheduling and result semantics](docs/scheduling.md)
 
 The benchmark uses Go 1.27, Python 3 and Docker. Run:
 

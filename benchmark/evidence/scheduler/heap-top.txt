@@ -1,0 +1,73 @@
+File: scheduler.test
+Build ID: 0315f1bf65d10fb4846e3058ea3f142566631c3d
+Type: alloc_space
+Time: 2026-11-30 14:40:00 CST
+Showing nodes accounting for 20532.45kB, 100% of 20532.45kB total
+      flat  flat%   sum%        cum   cum%
+ 9776.91kB 47.62% 47.62%  9776.91kB 47.62%  runtime.mallocgc
+ 3922.50kB 19.10% 66.72%  5970.75kB 29.08%  netprobe/internal/scheduler.BenchmarkPlanner.func1
+ 2048.25kB  9.98% 76.70%  2048.25kB  9.98%  netprobe/internal/scheduler.New
+ 1184.27kB  5.77% 82.46%  1184.27kB  5.77%  runtime/pprof.StartCPUProfile
+  528.17kB  2.57% 85.04%   528.17kB  2.57%  regexp.(*bitState).reset
+  512.17kB  2.49% 87.53%  1536.27kB  7.48%  runtime/pprof.newProfileBuilder
+  512.08kB  2.49% 90.03%   512.08kB  2.49%  compress/gzip.NewWriterLevel
+  512.05kB  2.49% 92.52%   512.05kB  2.49%  runtime/pprof.(*profileBuilder).emitLocation
+  512.02kB  2.49% 95.01%   512.02kB  2.49%  fmt.Sprintf
+  512.02kB  2.49% 97.51%   512.02kB  2.49%  testing.(*B).ResetTimer
+  512.01kB  2.49%   100%   512.01kB  2.49%  strings.genSplit
+         0     0%   100%  2224.45kB 10.83%  main.main
+         0     0%   100%  2048.25kB  9.98%  netprobe/internal/scheduler.planner
+         0     0%   100%   528.17kB  2.57%  regexp.(*Regexp).MatchString (inline)
+         0     0%   100%   528.17kB  2.57%  regexp.(*Regexp).backtrack
+         0     0%   100%   528.17kB  2.57%  regexp.(*Regexp).doMatch (inline)
+         0     0%   100%   528.17kB  2.57%  regexp.(*Regexp).find
+         0     0%   100%  2048.22kB  9.98%  runtime.acquireSudog
+         0     0%   100%     4104kB 19.99%  runtime.allocm
+         0     0%   100%  2560.47kB 12.47%  runtime.gcBgMarkWorker
+         0     0%   100%  2048.22kB  9.98%  runtime.gcMarkDone
+         0     0%   100%      513kB  2.50%  runtime.gcStart.func4
+         0     0%   100%  2224.45kB 10.83%  runtime.main
+         0     0%   100%   512.23kB  2.49%  runtime.malg
+         0     0%   100%     1539kB  7.50%  runtime.mcall
+         0     0%   100%     2052kB  9.99%  runtime.mstart
+         0     0%   100%     2052kB  9.99%  runtime.mstart0
+         0     0%   100%     2052kB  9.99%  runtime.mstart1
+         0     0%   100%     4104kB 19.99%  runtime.newm
+         0     0%   100%  9776.91kB 47.62%  runtime.newobject
+         0     0%   100%   512.23kB  2.49%  runtime.newproc.func1
+         0     0%   100%   512.23kB  2.49%  runtime.newproc1
+         0     0%   100%     1539kB  7.50%  runtime.park_m
+         0     0%   100%  2600.21kB 12.66%  runtime.procresize
+         0     0%   100%     3078kB 14.99%  runtime.resetspinning
+         0     0%   100%  2600.21kB 12.66%  runtime.rt0_go
+         0     0%   100%  2600.21kB 12.66%  runtime.schedinit
+         0     0%   100%     3591kB 17.49%  runtime.schedule
+         0     0%   100%  2048.22kB  9.98%  runtime.semacquire (inline)
+         0     0%   100%  2048.22kB  9.98%  runtime.semacquire1
+         0     0%   100%      513kB  2.50%  runtime.startTheWorldWithSema
+         0     0%   100%     3591kB 17.49%  runtime.startm
+         0     0%   100%  1025.23kB  4.99%  runtime.systemstack
+         0     0%   100%     3591kB 17.49%  runtime.wakep
+         0     0%   100%   512.05kB  2.49%  runtime/pprof.(*profileBuilder).appendLocsForStack
+         0     0%   100%   512.05kB  2.49%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   512.02kB  2.49%  runtime/pprof.(*profileBuilder).readMapping
+         0     0%   100%   512.02kB  2.49%  runtime/pprof.elfBuildID
+         0     0%   100%   512.02kB  2.49%  runtime/pprof.parseProcSelfMaps
+         0     0%   100%  2048.32kB  9.98%  runtime/pprof.profileWriter
+         0     0%   100%   512.01kB  2.49%  strings.Split (inline)
+         0     0%   100%   528.17kB  2.57%  testing.(*B).Run
+         0     0%   100%  4663.25kB 22.71%  testing.(*B).launch
+         0     0%   100%  1819.52kB  8.86%  testing.(*B).run1.func1
+         0     0%   100%  7010.93kB 34.15%  testing.(*B).runN
+         0     0%   100%  2224.45kB 10.83%  testing.(*M).Run
+         0     0%   100%  1184.27kB  5.77%  testing.(*M).before
+         0     0%   100%   512.01kB  2.49%  testing.(*T).Run
+         0     0%   100%  1040.17kB  5.07%  testing.(*matcher).fullName
+         0     0%   100%   528.17kB  2.57%  testing.runBenchmarks
+         0     0%   100%   528.17kB  2.57%  testing.runBenchmarks.func1
+         0     0%   100%   512.01kB  2.49%  testing.runTests
+         0     0%   100%   512.01kB  2.49%  testing.runTests.func1
+         0     0%   100%   528.17kB  2.57%  testing.simpleMatch.matches
+         0     0%   100%   512.01kB  2.49%  testing.tRunner
+         0     0%   100%   528.17kB  2.57%  testing/internal/testdeps.TestDeps.MatchString
+         0     0%   100%  1184.27kB  5.77%  testing/internal/testdeps.TestDeps.StartCPUProfile

@@ -9,6 +9,8 @@ Grafana reads ClickHouse directly. There is no coordinator or management API.
 
 The scheduler advances planned deadlines, never completion times. A heap tracks
 target deadlines; missed deadlines become NOT_SENT, never a catch-up packet storm.
+Missed slots are represented as compact ranges; their downstream persistence is
+still required. Clock steps produce a reset event and a new scheduling epoch.
 RTT uses Go's monotonic clock. UTC wall time describes history. Continuous windows
 are aligned to UTC window boundaries; burst windows belong to a planned round.
 An address change splits the window by actual IP. Results remain mutable only

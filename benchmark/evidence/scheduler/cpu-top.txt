@@ -1,0 +1,64 @@
+File: scheduler.test
+Build ID: 0315f1bf65d10fb4846e3058ea3f142566631c3d
+Type: cpu
+Time: 2026-11-30 14:39:58 CST
+Duration: 2.58s, Total samples = 2.83s (109.76%)
+Showing nodes accounting for 2.74s, 96.82% of 2.83s total
+Dropped 32 nodes (cum <= 0.01s)
+      flat  flat%   sum%        cum   cum%
+     0.90s 31.80% 31.80%      1.62s 57.24%  container/heap.down
+     0.64s 22.61% 54.42%      0.64s 22.61%  netprobe/internal/scheduler.queue.Less
+     0.46s 16.25% 70.67%      2.55s 90.11%  netprobe/internal/scheduler.(*Planner).drain
+     0.23s  8.13% 78.80%      0.24s  8.48%  time.Time.Add
+     0.14s  4.95% 83.75%      0.14s  4.95%  runtime.(*lfstack).pop
+     0.08s  2.83% 86.57%      0.08s  2.83%  netprobe/internal/scheduler.queue.Swap
+     0.07s  2.47% 89.05%      0.08s  2.83%  time.div
+     0.06s  2.12% 91.17%      0.41s 14.49%  netprobe/internal/scheduler.(*entry).task
+     0.05s  1.77% 92.93%      1.67s 59.01%  container/heap.Fix
+     0.02s  0.71% 93.64%      0.02s  0.71%  runtime.(*lfstack).push
+     0.02s  0.71% 94.35%      0.02s  0.71%  runtime._ExternalCode
+     0.02s  0.71% 95.05%      0.02s  0.71%  runtime.futex
+     0.02s  0.71% 95.76%      0.02s  0.71%  runtime.typePointers.nextFast (inline)
+     0.02s  0.71% 96.47%      0.22s  7.77%  time.Time.Truncate
+     0.01s  0.35% 96.82%      0.03s  1.06%  runtime.lock2
+         0     0% 96.82%      2.55s 90.11%  netprobe/internal/scheduler.(*Planner).Poll
+         0     0% 96.82%      2.55s 90.11%  netprobe/internal/scheduler.BenchmarkPlanner.func1
+         0     0% 96.82%      0.02s  0.71%  runtime.(*gcWork).balance
+         0     0% 96.82%      0.09s  3.18%  runtime.(*gcWork).init
+         0     0% 96.82%      0.05s  1.77%  runtime.(*gcWork).putObj
+         0     0% 96.82%      0.04s  1.41%  runtime.(*gcWork).tryGetObj
+         0     0% 96.82%      0.02s  0.71%  runtime.(*mcache).prepareForSweep
+         0     0% 96.82%      0.04s  1.41%  runtime.(*stackScanState).addObject
+         0     0% 96.82%      0.02s  0.71%  runtime._System
+         0     0% 96.82%      0.03s  1.06%  runtime.findRunnable
+         0     0% 96.82%      0.02s  0.71%  runtime.forEachP (inline)
+         0     0% 96.82%      0.02s  0.71%  runtime.forEachP.func1
+         0     0% 96.82%      0.02s  0.71%  runtime.forEachPInternal
+         0     0% 96.82%      0.02s  0.71%  runtime.futexsleep
+         0     0% 96.82%      0.22s  7.77%  runtime.gcBgMarkWorker
+         0     0% 96.82%      0.20s  7.07%  runtime.gcBgMarkWorker.func2
+         0     0% 96.82%      0.19s  6.71%  runtime.gcDrain
+         0     0% 96.82%      0.17s  6.01%  runtime.gcDrainMarkWorkerDedicated (inline)
+         0     0% 96.82%      0.02s  0.71%  runtime.gcDrainMarkWorkerIdle (inline)
+         0     0% 96.82%      0.02s  0.71%  runtime.gcMarkDone
+         0     0% 96.82%      0.02s  0.71%  runtime.gcMarkTermination
+         0     0% 96.82%      0.02s  0.71%  runtime.gcMarkTermination.func4
+         0     0% 96.82%      0.15s  5.30%  runtime.getempty
+         0     0% 96.82%      0.05s  1.77%  runtime.greyobject
+         0     0% 96.82%      0.02s  0.71%  runtime.handoff
+         0     0% 96.82%      0.03s  1.06%  runtime.lock (inline)
+         0     0% 96.82%      0.03s  1.06%  runtime.lockWithRank (inline)
+         0     0% 96.82%      0.11s  3.89%  runtime.markroot
+         0     0% 96.82%      0.11s  3.89%  runtime.markroot.func1
+         0     0% 96.82%      0.03s  1.06%  runtime.mcall
+         0     0% 96.82%      0.03s  1.06%  runtime.park_m
+         0     0% 96.82%      0.02s  0.71%  runtime.putempty
+         0     0% 96.82%      0.02s  0.71%  runtime.scanObject
+         0     0% 96.82%      0.05s  1.77%  runtime.scanblock
+         0     0% 96.82%      0.09s  3.18%  runtime.scanframeworker
+         0     0% 96.82%      0.10s  3.53%  runtime.scanstack
+         0     0% 96.82%      0.03s  1.06%  runtime.schedule
+         0     0% 96.82%      0.02s  0.71%  runtime.semasleep
+         0     0% 96.82%      0.23s  8.13%  runtime.systemstack
+         0     0% 96.82%      2.55s 90.11%  testing.(*B).launch
+         0     0% 96.82%      2.56s 90.46%  testing.(*B).runN

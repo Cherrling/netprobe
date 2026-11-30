@@ -52,3 +52,24 @@ Linux amd64 and arm64 CLI builds passed with `CGO_ENABLED=0` and
 `-buildvcs=false` (the local validation copy has no Git metadata). The amd64
 binary printed `configuration valid: 4 targets` for the example and
 `netprobe dev` for version. arm64 was cross-compiled, not executed.
+
+## Result model and scheduler milestone
+
+Implemented `internal/model` with fixed status codes, sent/unsent validation,
+RTT microsecond bounds and additive error counters. Implemented
+`internal/scheduler` with a heap, UTC-aligned continuous windows, burst rounds,
+monotonic cadence, compact missed ranges, and clock-step epochs. No goroutine or
+timer is allocated by the planner. Deterministic tests cover irregular polling,
+missing/duplicate slot accounting, pauses and both clock-step directions.
+
+`go fmt ./...`, `go vet ./...`, `go test ./...` and `go test -race ./...` passed
+from the local validation copy. Planner benchmarks ran at 10/100/1000/10000
+targets with three repetitions; CPU/heap/mutex/block profiles were captured.
+Scope, results and reproducible commands are in `docs/scheduling.md`; raw timing
+and profile summaries are in `benchmark/evidence/scheduler/`.
+
+Next implementation work: shared ICMP sockets, bounded TCP backend, DNS refresh,
+collector and runtime timer loop. Compact missing ranges and clock-reset events
+must be durably represented; current planner events alone do not meet storage
+acceptance. A process identity must augment epoch/sequence before persistence.
+Database experiments remain open as described above.

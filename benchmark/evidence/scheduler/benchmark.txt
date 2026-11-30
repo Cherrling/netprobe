@@ -1,0 +1,18 @@
+goos: linux
+goarch: amd64
+pkg: netprobe/internal/scheduler
+cpu: Intel(R) Xeon(R) 6966P-C
+BenchmarkPlanner/10-192  	 1190724	       506.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/10-192  	 1185811	       506.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/10-192  	 1184546	       506.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/100-192 	   57504	     10257 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/100-192 	   56917	     10289 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/100-192 	   56868	     10140 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/1000-192         	    4390	    134908 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/1000-192         	    4393	    136227 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/1000-192         	    4405	    136079 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/10000-192        	     385	   1592347 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/10000-192        	     382	   1579332 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPlanner/10000-192        	     385	   1545083 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	netprobe/internal/scheduler	10.646s
