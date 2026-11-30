@@ -1,0 +1,5 @@
+/bin/
+/benchmark/results/
+*.pprof
+*.test
+.env
