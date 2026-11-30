@@ -294,3 +294,34 @@ func TestStartupRejectsInvalidPayloadWithoutDeleting(t *testing.T) {
 		t.Fatal("invalid durable payload deleted")
 	}
 }
+
+// Closing the producer during retry backoff used to exit without a fresh attempt,
+// leaving healthy shutdown dependent on when the previous outage was observed.
+func TestShutdownRetriesAfterDatabaseRecovers(t *testing.T) {
+	c := settings(t, true)
+	p := newPipeline(t, c, io.Discard)
+	var available atomic.Bool
+	var attempts atomic.Uint64
+	p.write = func(context.Context, string, []model.Record) error {
+		attempts.Add(1)
+		if !available.Load() {
+			return errors.New("offline")
+		}
+		return nil
+	}
+	input := testInbox(t)
+	done := make(chan error, 1)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	go func() { _, err := p.Run(ctx, input); done <- err }()
+	put(t, input, window(1, 2))
+	waitFor(t, func() bool { return p.Stats().Retries >= 1 })
+	available.Store(true)
+	input.Close()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if s := p.Stats(); s.RetainedBatches != 0 || s.DeliveredSlots != 2 || attempts.Load() < 2 {
+		t.Fatalf("shutdown skipped recovery attempt: %+v", s)
+	}
+}

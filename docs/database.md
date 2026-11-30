@@ -162,6 +162,9 @@ Raw evidence is in `benchmark/evidence/native/`. Full fmt/vet/test/race checks
 run from local storage; Linux arm64 cross-compilation is checked without execution.
 The newer end-to-end pipeline evidence is in `benchmark/evidence/pipeline/`
 and covers disk-spool replay against 26.8.51.4 only. The earlier 24.8 run predates
-fragmentation and pipeline integration. Actual lost server ACK, database process
-restart during delivery, long outages, large-scale concurrency and Grafana
-compatibility remain open.
+fragmentation and pipeline integration. New delivery-fault evidence covers
+committed INSERT with its response suppressed, synchronous/asynchronous replay
+with token deduplication enabled/disabled, real container stop/start and CLI
+SIGKILL recovery. See [reliability](reliability.md) and
+`benchmark/evidence/delivery-faults/`. Long outages, partial multi-partition INSERT
+recovery, large-scale concurrency and Grafana compatibility remain open.

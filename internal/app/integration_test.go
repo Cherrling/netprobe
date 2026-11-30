@@ -198,7 +198,7 @@ writer:
   batch_size: 1
   buffer_batches: 2
   flush_interval: 20ms
-  write_timeout: 200ms
+  write_timeout: 2s
 spool:
   directory: %s
   max_size: 4MiB
@@ -207,7 +207,7 @@ runtime:
   max_inflight: 16
   tcp_max_inflight: 16
   max_buffered_samples: 128
-  shutdown_timeout: 2s
+  shutdown_timeout: 5s
 targets:
   - id: continuous
     host: 127.0.0.1
@@ -291,9 +291,9 @@ targets:
 			}
 		}
 		if phase != 1 {
-			for _, dir := range dirs {
+			for node, dir := range dirs {
 				if segmentCount(dir) != 0 {
-					t.Fatal("healthy shutdown did not drain spool")
+					t.Fatalf("healthy shutdown did not drain spool: %s", processes[node].out.String())
 				}
 			}
 		}

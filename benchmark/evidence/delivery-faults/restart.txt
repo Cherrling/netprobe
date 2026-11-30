@@ -1,0 +1,5 @@
+=== RUN   TestProcessCrashAndDatabaseRestart
+    crash_integration_test.go:209: SIGKILL recovered 5 batches/24 durable slots; discarded temporary bytes=0 (unknown observation count); two database stop/start cycles; restarted process planned=1435; exact database total=1459; spool empty
+--- PASS: TestProcessCrashAndDatabaseRestart (43.17s)
+PASS
+ok  	netprobe/internal/app	44.239s

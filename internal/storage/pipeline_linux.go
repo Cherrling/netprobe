@@ -331,6 +331,14 @@ func (p *Pipeline) deliverDisk(ctx context.Context, wake <-chan struct{}, persis
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
+		// Once persistence has finished, make one final attempt on each retained
+		// batch. A failure from before input closure must not suppress that attempt
+		// merely because shutdown interrupts its retry backoff.
+		select {
+		case <-persistDone:
+			finished = true
+		default:
+		}
 		b, err := p.queue.Peek()
 		if errors.Is(err, spool.ErrEmpty) {
 			if finished {
@@ -374,13 +382,16 @@ func (p *Pipeline) deliverDisk(ctx context.Context, wake <-chan struct{}, persis
 			p.logger.Warn("database write failed; batch retained", "error", err, "batch_id", b.ID)
 			lastWarning = time.Now()
 		}
+		if finished {
+			return nil // Final attempt failed; preserve durable backlog for restart.
+		}
 		wait := time.NewTimer(backoff(attempts))
 		attempts++
 		select {
 		case <-wait.C:
 		case <-persistDone:
 			wait.Stop()
-			return nil
+			finished = true
 		case <-ctx.Done():
 			wait.Stop()
 			return ctx.Err()

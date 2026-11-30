@@ -260,3 +260,24 @@ lost ACK, server restart and full-pipeline crash/disk failure validation. Final
 schema experiments, Grafana, scale/soak/profiles, deployment/CI and the full
 engineering acceptance report remain open. Earlier ledger entries are historical
 milestones, not the current CLI availability statement.
+
+## Delivery fault and shutdown correction milestone
+
+Added actual native response suppression after independent confirmation that
+INSERT data is visible. Four sync/async × token-deduplication cases preserve the
+unacknowledged disk batch through reopening and replay; physical duplicates when
+deduplication is disabled still yield the exact logical sample totals under FINAL.
+A real offline CLI is SIGKILLed and restarted; the database container is stopped
+and started twice with persistent local data. Recovered durable slots plus the
+new process's planned slots exactly match the final database count (24 + 1,435 =
+1,459 in the retained run), and the spool drains. Unflushed crash data is excluded.
+
+Fixed an observed shutdown/backoff race that skipped a final attempt after input
+closed. The regression fails on the preceding code and passes ten race repeats
+on the fix. Full vet/unit/race checks, native/TLS/process integration and arm64
+CLI cross-compilation pass (arm64 not executed). Raw successes and failures,
+harness corrections and reproduction instructions are in
+`benchmark/evidence/delivery-faults/`.
+
+Phase 3 still requires full-pipeline disk exhaustion/corruption and partial INSERT
+faults. All final-schema, Grafana, scale/soak, deployment and report gates remain.

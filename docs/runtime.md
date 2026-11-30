@@ -64,7 +64,8 @@ SIGINT/SIGTERM first stops dispatch. The engine seals partial windows, closes
 transports and DNS, and drains actual accepted outcomes, preserving their sent
 flags. After engine completion the application closes the inbox. Encoding and
 persistence drain it before storage exits. Healthy delivery drains disk backlog;
-if the database remains unavailable after input is persisted, files may remain
+after persistence finishes, a final write attempt interrupts retry backoff. If
+the database remains unavailable, files may remain
 for restart without claiming successful delivery.
 
 One overall application shutdown deadline covers producer and storage cleanup.
@@ -94,5 +95,7 @@ processes against ClickHouse 26.8.51.4 through a controlled TCP outage, recovery
 graceful offline restart and disk replay. Their exact planned/sent totals match
 logical database samples. A 64-target aligned-window test checks the inbox avoids
 normal synchronized-output loss. Evidence is in `benchmark/evidence/pipeline/`.
-Lost database ACK, server-process restart, full-pipeline SIGKILL/ENOSPC, sustained
-scale and soak tests remain required before production acceptance.
+The subsequent delivery-fault suite verifies actual ACK suppression, database
+container stop/start and offline CLI SIGKILL/restart; see
+`benchmark/evidence/delivery-faults/`. Full-pipeline ENOSPC, sustained scale and
+soak tests remain required before production acceptance.

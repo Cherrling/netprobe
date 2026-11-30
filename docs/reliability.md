@@ -127,8 +127,9 @@ ENOSPC, injected directory-sync descriptor failure, truncation, checksum/header
 damage, unexpected files, symlinks, FIFOs and hard links. Linux arm64 test
 compilation passed but was not executed. Native writer TLS and concurrent clients
 are tested separately in database.md.
-INSERT outages, lost database ACK, spool-backed multi-node replay and power-cut
-recovery remain unverified.
+Queue-only tests do not prove INSERT recovery or power-cut behavior. Integrated
+network, ACK and process-restart evidence is described below; power-cut recovery
+remains unverified.
 
 A short ext4-backed local-disk benchmark ran three repetitions per payload size,
 including one file sync, two directory syncs and acknowledged deletion per
@@ -165,7 +166,9 @@ pressure upstream drops newest records with separate accounting. Warnings are
 aggregated once per second and flushed on exit. Disk-disabled mode keeps a stable
 retry identity only within the process and reports volatile data left at shutdown.
 
-After all input is persisted, an unsuccessful final database attempt can end a
+After all input is persisted, retry backoff is interrupted for a final database
+attempt. A failed attempt from before input closure does not skip this step.
+An unsuccessful final attempt can end a
 normal offline shutdown with files retained for restart. This differs from an
 unconfirmed disk write or volatile-buffer loss. Physical INSERT duplication is
 possible after an ambiguous database result; queries must logically deduplicate.
@@ -181,10 +184,45 @@ test confirms no normal burst loss through the bounded inbox. Unit/race tests
 cover 50-batch recovery, both overflow policies, flush timing, cancellation,
 volatile mode and rejection of invalid durable payloads.
 
-This network switch does not emulate a lost server ACK or restart the database
-process. Full-pipeline SIGKILL, disk-full, long outage and soak tests remain open;
-existing queue-level SIGKILL/ENOSPC evidence is not a substitute for them.
+That initial network switch does not emulate a lost server ACK or restart the
+database process. The subsequent delivery-fault tests below cover those cases
+and offline CLI SIGKILL. Full-pipeline disk-full, long outage and soak tests
+remain open; queue-level ENOSPC evidence is not a substitute for them.
 The 10-second framing fuzz run completed 5,230 executions without failure.
 Encoding-only benchmarks include validation: 10 samples took 14.7–18.2 µs,
 1,000 took 1.24–1.31 ms, and 65,535 took 77.3–86.4 ms across three runs.
 They measure neither fsync nor database throughput or sustained process RSS.
+
+## Committed INSERT, lost ACK and process restart
+
+The same ClickHouse script now runs a response-suppressing TCP proxy in four
+cases: synchronous and acknowledged asynchronous INSERT, each with token
+deduplication enabled and disabled. Before forwarding every server read, the
+proxy checks for the inserted row through an independent database connection.
+Once committed data is visible, it holds the response, verifies the original
+batch is still retained, and breaks the native connection. The real client
+receives no success; no artificial error is substituted after Write succeeds.
+Restarted delivery preserves the disk batch ID and payload. With merges stopped,
+replay leaves one physical row with token deduplication, or two without it; FINAL
+returns the same nine samples, sent/success counts and RTT sum in all four cases.
+
+A separate stage stops/starts the actual database container using local disk
+storage and stable published ports. It SIGKILLs a real offline probe, counts only
+its retained durable slots after reopening the queue, then restarts both sides.
+The new probe process also survives another database stop/start without itself
+restarting. In the recorded run, 24 pre-crash durable slots plus 1,435 newly planned
+slots equal 1,459 database slots after logical deduplication, with an empty spool.
+This does not count or promise recovery of in-memory observations at SIGKILL.
+
+The fault tests exposed an exit race: closing input during retry backoff could
+retain backlog even after connectivity returned. Delivery now makes a final
+attempt after persistence finishes. A focused regression fails on the old code
+and passes on the fix; failed and successful raw evidence is retained in
+`benchmark/evidence/delivery-faults/`. The fixture also corrected Docker port
+changes and a wait shorter than the configured retry bound. These are harness
+corrections, not changes to runtime retry delays.
+
+Remaining delivery gates include full-pipeline ENOSPC and damaged-spool startup,
+partial multi-partition INSERT outcomes, long outage/overflow under sustained
+load and power-loss behavior. The current results establish the tested failure
+boundaries, not exactly-once delivery or production-scale stability.

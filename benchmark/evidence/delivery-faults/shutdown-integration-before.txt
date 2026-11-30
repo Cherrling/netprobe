@@ -1,0 +1,144 @@
+=== RUN   TestCommittedInsertLostACKReplaysDurableBatch
+=== RUN   TestCommittedInsertLostACKReplaysDurableBatch/async_false_token_dedup_false
+    ack_integration_test.go:218: committed response suppressed; disk identity preserved; physical=2 logical=1 samples=9; acknowledged replay removed spool
+=== RUN   TestCommittedInsertLostACKReplaysDurableBatch/async_false_token_dedup_true
+    ack_integration_test.go:218: committed response suppressed; disk identity preserved; physical=1 logical=1 samples=9; acknowledged replay removed spool
+=== RUN   TestCommittedInsertLostACKReplaysDurableBatch/async_true_token_dedup_false
+    ack_integration_test.go:218: committed response suppressed; disk identity preserved; physical=2 logical=1 samples=9; acknowledged replay removed spool
+=== RUN   TestCommittedInsertLostACKReplaysDurableBatch/async_true_token_dedup_true
+    ack_integration_test.go:218: committed response suppressed; disk identity preserved; physical=1 logical=1 samples=9; acknowledged replay removed spool
+--- PASS: TestCommittedInsertLostACKReplaysDurableBatch (0.93s)
+    --- PASS: TestCommittedInsertLostACKReplaysDurableBatch/async_false_token_dedup_false (0.26s)
+    --- PASS: TestCommittedInsertLostACKReplaysDurableBatch/async_false_token_dedup_true (0.09s)
+    --- PASS: TestCommittedInsertLostACKReplaysDurableBatch/async_true_token_dedup_false (0.28s)
+    --- PASS: TestCommittedInsertLostACKReplaysDurableBatch/async_true_token_dedup_true (0.31s)
+=== RUN   TestFragmentedRoundTrip
+--- PASS: TestFragmentedRoundTrip (0.17s)
+=== RUN   TestOtherRecordKindsAndMalformedBatches
+=== RUN   TestOtherRecordKindsAndMalformedBatches/magic
+=== RUN   TestOtherRecordKindsAndMalformedBatches/truncated
+=== RUN   TestOtherRecordKindsAndMalformedBatches/records
+=== RUN   TestOtherRecordKindsAndMalformedBatches/samples
+=== RUN   TestOtherRecordKindsAndMalformedBatches/declared_small
+=== RUN   TestOtherRecordKindsAndMalformedBatches/slots
+=== RUN   TestOtherRecordKindsAndMalformedBatches/time
+=== RUN   TestOtherRecordKindsAndMalformedBatches/extra
+--- PASS: TestOtherRecordKindsAndMalformedBatches (0.02s)
+    --- PASS: TestOtherRecordKindsAndMalformedBatches/magic (0.00s)
+    --- PASS: TestOtherRecordKindsAndMalformedBatches/truncated (0.00s)
+    --- PASS: TestOtherRecordKindsAndMalformedBatches/records (0.00s)
+    --- PASS: TestOtherRecordKindsAndMalformedBatches/samples (0.00s)
+    --- PASS: TestOtherRecordKindsAndMalformedBatches/declared_small (0.00s)
+    --- PASS: TestOtherRecordKindsAndMalformedBatches/slots (0.01s)
+    --- PASS: TestOtherRecordKindsAndMalformedBatches/time (0.00s)
+    --- PASS: TestOtherRecordKindsAndMalformedBatches/extra (0.00s)
+=== RUN   TestDuplicateStoredIdentityRejected
+--- PASS: TestDuplicateStoredIdentityRejected (0.00s)
+=== RUN   TestInboxBudgetsAndClose
+--- PASS: TestInboxBudgetsAndClose (0.00s)
+=== RUN   TestInboxConcurrentProducers
+--- PASS: TestInboxConcurrentProducers (0.01s)
+=== RUN   TestOutageContinuesPersistenceThenDrains
+--- PASS: TestOutageContinuesPersistenceThenDrains (0.56s)
+=== RUN   TestRestartReplaysSameBatchIdentity
+--- PASS: TestRestartReplaysSameBatchIdentity (0.02s)
+=== RUN   TestOverflowAccounting
+=== RUN   TestOverflowAccounting/drop_oldest
+=== RUN   TestOverflowAccounting/drop_newest
+--- PASS: TestOverflowAccounting (0.38s)
+    --- PASS: TestOverflowAccounting/drop_oldest (0.19s)
+    --- PASS: TestOverflowAccounting/drop_newest (0.19s)
+=== RUN   TestTimerFlushAndVolatileCancellation
+--- PASS: TestTimerFlushAndVolatileCancellation (0.03s)
+=== RUN   TestDurableCancellationRetainsUnacknowledged
+--- PASS: TestDurableCancellationRetainsUnacknowledged (0.01s)
+=== RUN   TestInvalidDurablePayloadIsRetainedAndStopsPipeline
+--- PASS: TestInvalidDurablePayloadIsRetainedAndStopsPipeline (0.00s)
+=== RUN   TestStartupRejectsInvalidPayloadWithoutDeleting
+--- PASS: TestStartupRejectsInvalidPayloadWithoutDeleting (0.00s)
+=== RUN   FuzzDecodeBatch
+=== RUN   FuzzDecodeBatch/seed#0
+=== RUN   FuzzDecodeBatch/seed#1
+--- PASS: FuzzDecodeBatch (0.00s)
+    --- PASS: FuzzDecodeBatch/seed#0 (0.00s)
+    --- PASS: FuzzDecodeBatch/seed#1 (0.00s)
+PASS
+ok  	netprobe/internal/storage	3.218s
+=== RUN   TestNativeIntegration
+    integration_test.go:40: ClickHouse 26.8.51.4
+    integration_test.go:132: verified weighted counts={Planned:39 Sent:27 OK:12 NetworkFailure:6 ServiceFailure:9 ProbeError:9 NotSent:3 Cancelled:6}, successful RTT sum=3711 us, compact missing slots=3000000
+    integration_test.go:170: expired token raw rows=28, deduplicated rows=18
+    integration_test.go:205: async replay raw rows=29, deduplicated rows=19
+=== RUN   TestNativeIntegration/window_fragments_survive_replacement
+=== RUN   TestNativeIntegration/auth_and_tls_rejection
+=== RUN   TestNativeIntegration/endpoint_failover_and_implicit_tls_name
+=== RUN   TestNativeIntegration/insert_only_account
+--- PASS: TestNativeIntegration (0.89s)
+    --- PASS: TestNativeIntegration/window_fragments_survive_replacement (0.08s)
+    --- PASS: TestNativeIntegration/auth_and_tls_rejection (0.08s)
+    --- PASS: TestNativeIntegration/endpoint_failover_and_implicit_tls_name (0.02s)
+    --- PASS: TestNativeIntegration/insert_only_account (0.10s)
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint/native_timeout
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint/parent_deadline
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint/tls_timeout
+=== RUN   TestDeadlineAgainstUnresponsiveNativeEndpoint/bad_handshake
+--- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint (0.13s)
+    --- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint/native_timeout (0.05s)
+    --- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint/parent_deadline (0.02s)
+    --- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint/tls_timeout (0.05s)
+    --- PASS: TestDeadlineAgainstUnresponsiveNativeEndpoint/bad_handshake (0.00s)
+=== RUN   TestRowMapping
+--- PASS: TestRowMapping (0.00s)
+=== RUN   TestRejectInvalidRecords
+=== RUN   TestRejectInvalidRecords/window_id
+=== RUN   TestRejectInvalidRecords/before_epoch
+=== RUN   TestRejectInvalidRecords/far_future
+=== RUN   TestRejectInvalidRecords/unsent_ok
+=== RUN   TestRejectInvalidRecords/gap_overlap
+=== RUN   TestRejectInvalidRecords/node
+=== RUN   TestRejectInvalidRecords/wrong_ip
+=== RUN   TestRejectInvalidRecords/order
+=== RUN   TestRejectInvalidRecords/epoch
+=== RUN   TestRejectInvalidRecords/window
+=== RUN   TestRejectInvalidRecords/status
+=== RUN   TestRejectInvalidRecords/negative_delay
+=== RUN   TestRejectInvalidRecords/sequence_overflow
+=== RUN   TestRejectInvalidRecords/identity
+--- PASS: TestRejectInvalidRecords (0.01s)
+    --- PASS: TestRejectInvalidRecords/window_id (0.00s)
+    --- PASS: TestRejectInvalidRecords/before_epoch (0.00s)
+    --- PASS: TestRejectInvalidRecords/far_future (0.00s)
+    --- PASS: TestRejectInvalidRecords/unsent_ok (0.00s)
+    --- PASS: TestRejectInvalidRecords/gap_overlap (0.00s)
+    --- PASS: TestRejectInvalidRecords/node (0.00s)
+    --- PASS: TestRejectInvalidRecords/wrong_ip (0.00s)
+    --- PASS: TestRejectInvalidRecords/order (0.00s)
+    --- PASS: TestRejectInvalidRecords/epoch (0.00s)
+    --- PASS: TestRejectInvalidRecords/window (0.00s)
+    --- PASS: TestRejectInvalidRecords/status (0.00s)
+    --- PASS: TestRejectInvalidRecords/negative_delay (0.00s)
+    --- PASS: TestRejectInvalidRecords/sequence_overflow (0.00s)
+    --- PASS: TestRejectInvalidRecords/identity (0.00s)
+=== RUN   TestIdentifierTLSAndErrorRedaction
+--- PASS: TestIdentifierTLSAndErrorRedaction (0.00s)
+=== RUN   TestWriteValidationBeforeConnection
+--- PASS: TestWriteValidationBeforeConnection (0.00s)
+PASS
+ok  	netprobe/internal/storage/clickhouse	2.106s
+=== RUN   TestProcessCrashAndDatabaseRestart
+    crash_integration_test.go:26: requires isolated container restart stage in scripts/test-clickhouse.sh
+--- SKIP: TestProcessCrashAndDatabaseRestart (0.00s)
+=== RUN   TestThreeProcessesOutageRecoveryAndRestart
+    integration_test.go:296: healthy shutdown did not drain spool: {"time":"2026-11-30T17:20:59.255332549+08:00","level":"INFO","msg":"storage pipeline started","node":"process-0","durable":true,"buffer_batches":2,"batch_bytes":65452}
+        {"time":"2026-11-30T17:20:59.255714553+08:00","level":"INFO","msg":"probe engine started","node":"process-0","targets":2,"max_inflight":16}
+        {"time":"2026-11-30T17:20:59.304259339+08:00","level":"WARN","msg":"database write failed; batch retained","node":"process-0","error":"clickhouse prepare failed (transport, code 0)","batch_id":"1384a19a301a4f5048ddaad7a8ae494f"}
+        {"time":"2026-11-30T17:20:59.640618615+08:00","level":"INFO","msg":"probe engine stopped","node":"process-0","planned":26,"sent":26,"records":7,"dropped_records":0,"dropped_slots":0,"clean":true}
+        {"time":"2026-11-30T17:20:59.717633302+08:00","level":"INFO","msg":"storage pipeline stopped","node":"process-0","stats":{"EncodedRecords":7,"EncodedSlots":26,"PersistedBatches":7,"DeliveredBatches":0,"DeliveredRecords":0,"DeliveredSlots":0,"Retries":2,"DroppedRecords":0,"DroppedSlots":0,"UnconfirmedRecords":0,"UnconfirmedSlots":0,"RetainedBatches":7,"RetainedBytes":28672,"WriteLatencyMax":1048282},"clean":true}
+--- FAIL: TestThreeProcessesOutageRecoveryAndRestart (0.72s)
+=== RUN   TestAlignedWindowsUseBoundedInboxWithoutLoss
+    run_linux_test.go:91: 64 aligned targets: planned=1088 persisted_slots=1088 retained_batches=8
+--- PASS: TestAlignedWindowsUseBoundedInboxWithoutLoss (0.39s)
+FAIL
+FAIL	netprobe/internal/app	1.193s
+FAIL

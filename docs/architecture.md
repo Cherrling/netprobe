@@ -31,8 +31,9 @@ sync for metadata durability. All queues and spool bytes are bounded; overflow
 must log counts and affected time ranges. Collection cannot wait on ClickHouse.
 Pending in-memory windows are not crash durable. Delivery after persistence is
 at-least-once within configured disk retention; no exactly-once claim is made.
-Stable batch identities and FINAL query deduplication pass replay tests; actual
-lost-ACK and server-process-restart faults remain unverified.
+Stable batch identities and FINAL query deduplication pass replay and lost-ACK
+tests. Real container restart and offline CLI SIGKILL recovery also pass; see
+[reliability](reliability.md) for scope and remaining fault coverage.
 
 Production layout remains undecided until the benchmark compares raw rows,
 arrays, nullable arrays, and exact/sparse offsets. Begin with MergeTree, monthly

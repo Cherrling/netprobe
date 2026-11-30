@@ -13,7 +13,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-mkdir -p "$work/internal" "$work/certs" "$work/tmp"
+mkdir -p "$work/internal" "$work/certs" "$work/tmp" "$work/data"
 chmod 755 "$work" "$work/certs"
 cp "$repo/go.mod" "$repo/go.sum" "$repo/config.example.yaml" "$work/"
 cp -R "$repo/internal/." "$work/internal/"
@@ -43,14 +43,27 @@ cat > "$work/tls.xml" <<'XML'
   </server></openSSL>
 </clickhouse>
 XML
+# Docker's randomly published port can change after stop/start. Choose explicit
+# loopback ports so the running probe keeps the same endpoint across the fault.
+# If another process claims a port before Docker binds it, startup fails visibly.
+read -r native_port tls_port http_port < <(python3 - <<'PORTS'
+import socket
+sockets = [socket.socket() for _ in range(3)]
+for sock in sockets:
+    sock.bind(("127.0.0.1", 0))
+print(*(sock.getsockname()[1] for sock in sockets))
+for sock in sockets:
+    sock.close()
+PORTS
+)
 docker run -d --name "$name" --cpus 4 --memory 4g --ulimit nofile=262144:262144 \
-  --tmpfs /var/lib/clickhouse:rw,size=2g \
+  --mount "type=bind,src=$work/data,dst=/var/lib/clickhouse" \
   --tmpfs /var/log/clickhouse-server:rw,size=128m \
   --mount "type=bind,src=$work/certs,dst=/certs,readonly" \
   --mount "type=bind,src=$work/tls.xml,dst=/etc/clickhouse-server/config.d/tls.xml,readonly" \
   -e CLICKHOUSE_USER=test -e CLICKHOUSE_PASSWORD=local-test-only \
   -e CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1 \
-  -p 127.0.0.1::9000 -p 127.0.0.1::9440 -p 127.0.0.1::8123 "$image" >/dev/null
+  -p "127.0.0.1:$native_port:9000" -p "127.0.0.1:$tls_port:9440" -p "127.0.0.1:$http_port:8123" "$image" >/dev/null
 created=1
 port="$(docker port "$name" 8123/tcp | sed 's/.*://')"
 ready=0
@@ -72,4 +85,6 @@ docker image inspect --format '{{.Id}}' "$image" >> environment.txt
 go build -buildvcs=false -o "$work/netprobe" ./cmd/netprobe
 export NETPROBE_BIN="$work/netprobe"
 go test -race -v -count=1 ./internal/storage/... ./internal/app 2>&1 | tee native.txt
+# Restart only after all other database tests have joined.
+NETPROBE_CH_CONTAINER="$name" go test -race -v -count=1 -run '^TestProcessCrashAndDatabaseRestart$' ./internal/app 2>&1 | tee restart.txt
 printf 'Retained validation evidence: %s\n' "$work"

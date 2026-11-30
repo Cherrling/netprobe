@@ -1,0 +1,5 @@
+--- FAIL: TestShutdownRetriesAfterDatabaseRecovers (0.05s)
+    pipeline_linux_test.go:325: shutdown skipped recovery attempt: {EncodedRecords:1 EncodedSlots:2 PersistedBatches:1 DeliveredBatches:0 DeliveredRecords:0 DeliveredSlots:0 Retries:1 DroppedRecords:0 DroppedSlots:0 UnconfirmedRecords:0 UnconfirmedSlots:0 RetainedBatches:1 RetainedBytes:4096 WriteLatencyMax:1.878µs}
+FAIL
+FAIL	netprobe/internal/storage	0.078s
+FAIL
