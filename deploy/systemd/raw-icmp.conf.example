@@ -1,0 +1,5 @@
+# Optional /etc/systemd/system/netprobe.service.d/raw-icmp.conf
+# Also set runtime.icmp_mode: raw in /etc/netprobe/config.yaml.
+[Service]
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW

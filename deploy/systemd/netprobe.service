@@ -1,0 +1,47 @@
+[Unit]
+Description=Netprobe network quality probe
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=netprobe
+Group=netprobe
+EnvironmentFile=/etc/netprobe/netprobe.env
+ExecStartPre=/usr/local/bin/netprobe check --config /etc/netprobe/config.yaml
+ExecStart=/usr/local/bin/netprobe run --config /etc/netprobe/config.yaml
+Restart=on-failure
+RestartSec=5s
+KillSignal=SIGTERM
+# Keep this longer than runtime.shutdown_timeout (example configuration: 15s).
+TimeoutStopSec=30s
+
+StateDirectory=netprobe
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/netprobe
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+
+# Default: unprivileged ping sockets, with no Linux capabilities.
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
