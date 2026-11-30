@@ -6,8 +6,8 @@ and write directly to ClickHouse. Grafana is the visualization layer.
 
 **Current state:** reproducible database experiments, strict configuration loading,
 the `check`/`version` CLI, result semantics, a deterministic fixed-rate planner,
-and bounded Linux TCP Connect and shared-socket ICMP backends. DNS refresh,
-the runtime loop, durable queue and dashboards are not implemented yet.
+bounded Linux TCP Connect and shared-socket ICMP backends, DNS refresh and window
+collection. The runtime loop, durable queue and dashboards are not implemented yet.
 Do not deploy this revision as a monitoring service.
 
 - [Full project objective](docs/GOAL.md)
@@ -18,6 +18,7 @@ Do not deploy this revision as a monitoring service.
 - [Configuration and validation](docs/configuration.md)
 - [Scheduling and result semantics](docs/scheduling.md)
 - [Probe backends and measured TCP behavior](docs/probes.md)
+- [Periodic DNS resolution](docs/resolution.md)
 
 The benchmark uses Go 1.27, Python 3 and Docker. Run:
 

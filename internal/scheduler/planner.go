@@ -28,6 +28,7 @@ const (
 // ClockReset has no task and records the wall-clock discontinuity explicitly.
 type Event struct {
 	Kind         Kind
+	Epoch        uint64 // New epoch on ClockReset; tasks carry their own epoch.
 	Task         model.Task
 	Count        uint64
 	Delay        time.Duration
@@ -119,7 +120,7 @@ func (p *Planner) Poll(wall time.Time, elapsed time.Duration, emit func(Event)) 
 		// Account for elapsed deadlines on the old axis without transmitting stale work.
 		p.drain(elapsed, false, emit)
 		p.epoch++
-		emit(Event{Kind: ClockReset, PreviousWall: p.lastWall, Wall: wall})
+		emit(Event{Kind: ClockReset, Epoch: p.epoch, PreviousWall: p.lastWall, Wall: wall})
 		for _, e := range p.entries {
 			e.reset(wall, elapsed)
 		}

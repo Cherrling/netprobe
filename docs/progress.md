@@ -68,8 +68,7 @@ targets with three repetitions; CPU/heap/mutex/block profiles were captured.
 Scope, results and reproducible commands are in `docs/scheduling.md`; raw timing
 and profile summaries are in `benchmark/evidence/scheduler/`.
 
-Next implementation work: DNS refresh,
-collector and runtime timer loop. Compact missing ranges and clock-reset events
+Next implementation work: runtime timer loop and persistence. Compact missing ranges and clock-reset events
 must be durably represented; current planner events alone do not meet storage
 acceptance. A process identity must augment epoch/sequence before persistence.
 Database experiments remain open as described above.
@@ -92,8 +91,8 @@ Short loopback benchmarks at capacities 1/64/1024 are retained in
 `benchmark/evidence/tcp/`, with reproduction commands and limits in
 `docs/probes.md`. No external targets or privileged network changes were used.
 
-This is a backend component, not a runnable end-to-end probe. DNS refresh,
-collector, runtime orchestration and all storage/Grafana work remain open.
+This is a backend component, not a runnable end-to-end probe. Runtime orchestration
+and all storage/Grafana work remain open.
 
 ## Shared ICMP backend milestone
 
@@ -120,8 +119,7 @@ passed 1,122,395 executions. Linux arm64 ICMP test-binary cross-compilation pass
 out-of-order responses, duplication, timeout boundaries, foreign packets and
 serial exhaustion. High-rate ICMP/long-duration/netem tests remain open.
 
-Next: periodic DNS resolution, immutable window collection, runtime orchestration,
-then native writing/spool integration. Database schema/dedup experiments and all
+Next: runtime orchestration, then native writing/spool integration. Database schema/dedup experiments and all
 remaining acceptance requirements still apply; no end-to-end run claim is made.
 
 ## DNS cache milestone
@@ -134,3 +132,26 @@ Unit tests and a real loopback UDP DNS fixture cover successful resolution,
 SERVFAIL, changing addresses, shared names, expiry and worker limits. Formatting,
 vet, tests and race checks passed in the local validation copy. See
 `docs/resolution.md`; runtime wiring remains outstanding.
+
+## Window collector milestone
+
+Implemented bounded reservation/completion collection with IP-specific logical
+windows, ordered raw results, explicit sealing and pending-result tracking.
+Partial shutdown waits for real backend outcomes; it does not invent sent state.
+Completed records receive a process/run identity plus a stable record counter.
+Compact missing ranges and clock-change records retain timing and cadence metadata
+without expanding long pauses into per-slot allocations. Replay must preserve
+these identities; actual durability and the final database representation remain
+unimplemented.
+
+Tests verify out-of-order completion, duplicates, wrong IP/time rejection, DNS
+A→B→A splits, unknown-IP DNS failures, capacity exhaustion/release, million-slot
+gaps, arithmetic overflow, clock reset, partial shutdown and JSON raw-data
+roundtrips. A direct planner/collector test crosses pauses and a backward clock
+step and checks every dispatched result survives once. All current modules passed
+fmt, vet, tests and race checks in `/tmp/netprobe-work`; new collector integration
+tests passed race checks after addition. See `docs/scheduling.md`.
+
+Next required work is the runtime loop and native ClickHouse/spool pipeline, with
+the remaining database experiments, dashboards, deployment and acceptance audit
+still open. The CLI is still check/version only.

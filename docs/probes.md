@@ -1,7 +1,7 @@
 # Probe backends
 
-Status: the Linux TCP Connect and ICMP backends are implemented. Periodic DNS
-refresh and the runtime dispatch/collection loop are not yet implemented. The CLI still
+Status: the Linux TCP Connect and ICMP backends are implemented, along with DNS
+cache and collector components. Runtime orchestration is not yet implemented. The CLI still
 supports configuration checking and version output only.
 
 ## TCP Connect

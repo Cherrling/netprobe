@@ -1,7 +1,7 @@
 # Probe timing and result semantics
 
 Status: the deterministic planner and result model are implemented and tested.
-The timer loop, collector and persistence are still required;
+The collector is implemented; the timer loop and persistence are still required;
 this document does not claim end-to-end probe execution.
 
 ## Planning
@@ -124,3 +124,52 @@ go test ./internal/scheduler -run '^$' -bench 'BenchmarkPlanner/10000$' -benchti
   -mutexprofile /tmp/netprobe-scheduler-mutex.pprof \
   -blockprofile /tmp/netprobe-scheduler-block.pprof
 ```
+
+## Window collection
+
+`internal/collector` now registers dispatch slots before submission and validates
+every completion against that reservation. It is single-threaded and owns no
+workers. Scheduling epoch and sequence must advance without duplicates or
+unaccounted gaps; planned timestamps must agree with the cadence. Scheduler
+ClockReset events now carry the new epoch explicitly.
+
+Windows are grouped by target, epoch, planned window start and **actual target IP**.
+An A→B→A DNS transition therefore produces separate A and B rows within one logical
+window; the two A spans can share one row, preserving their original per-sample
+planned times. A DNS failure uses an unknown-IP row. No sent sample can be assigned
+to that row or relabeled after its IP changes.
+
+Results retain reservation order even when completions arrive out of order. A
+heap seals continuous windows at their next boundary and burst windows after their
+last planned packet spacing. `Advance` follows registering all scheduler events
+for the observation. Only sealed windows with zero pending reservations become
+available through `Take`. Closing seals partial windows but still requires actual
+backend completion/cancellation results; it never guesses whether an unfinished
+operation was sent. Duplicate or foreign results are rejected and cannot reopen
+an emitted window.
+
+The configured collector capacity counts reserved and completed-but-unconsumed
+samples. A full collector rejects new reservations without advancing the sequence;
+the caller can record that slot as NOT_SENT instead. Taking a ready window transfers
+ownership and releases its capacity. A caller must provide a separately bounded
+output queue; this component alone cannot guarantee writer/spool backpressure.
+
+Every collector instance creates one random process/run identity. Windows, compact
+missing ranges and clock-change records receive monotonically increasing record
+IDs within that run. Their identities and contents must be retained by later spool
+replay. JSON roundtrip tests preserve raw timings and identities, including valid
+zero RTT and actual wall-clock send time before planned time. These are in-memory
+record contracts, not a final ClickHouse schema or durability guarantee.
+
+`Missing` emits a compact count/range without allocating per-slot data, even across
+millions of missed probes. Continuous/burst cadence metadata permits reconstruction.
+Sequence arithmetic and time-span overflow are checked. `NewEpoch` seals old windows,
+keeps their pending reservations, resets the wall watermark, and returns a clock
+change record for eventual persistence. This permits backward clock steps without
+reusing task or record identities.
+
+Collector tests cover IP splits, incomplete windows, out-of-order results, duplicate
+rejection, buffer exhaustion, million-slot gaps, backward clock changes and partial
+shutdown. A planner/collector integration test crosses pauses and a clock reset,
+checking that every dispatched result survives exactly once. These tests use supplied
+timestamps without sleeps. No persistence or complete runtime is implied.
