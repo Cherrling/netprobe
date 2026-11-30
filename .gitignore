@@ -3,3 +3,4 @@
 *.pprof
 *.test
 .env
+__pycache__/

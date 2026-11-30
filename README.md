@@ -1,0 +1,26 @@
+# netprobe
+
+A Go, ClickHouse-native distributed network quality probe under development.
+Each node will probe independently, retain raw results, buffer outages locally,
+and write directly to ClickHouse. Grafana is the visualization layer.
+
+**Current state:** reproducible database experiments and initial architecture.
+The production probe, durable queue and dashboards are not implemented yet.
+Do not deploy this revision as a monitoring service.
+
+- [Full project objective](docs/GOAL.md)
+- [Architecture and data semantics](docs/architecture.md)
+- [Implementation ledger](docs/progress.md)
+- [Measured database experiment](docs/benchmark.md)
+- [Run the experiments](benchmark/README.md)
+
+The benchmark uses Go 1.27, Python 3 and Docker. Run:
+
+```sh
+bash benchmark/scripts/local.sh
+```
+
+Generated data and compilation stay in local `/tmp`; the disposable database is
+bound to localhost and removed on exit. Results remain in the reported directory.
+
+License: Apache-2.0.

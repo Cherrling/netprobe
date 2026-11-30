@@ -1,0 +1,14 @@
+{
+  "version": "24.8.14.39",
+  "platform": "Linux-6.8.0-100-generic-x86_64-with-glibc2.39",
+  "input_sha256": "7da973432fe4539bbbdd9490a3dc03e4382a1b24b7a3a3470529a1c55f4cff0d",
+  "windows": 21600,
+  "samples": 216000,
+  "database": "bench_1796019881861776380",
+  "batch_size_windows": 1000,
+  "query_repeats": 7,
+  "reference_ok_count_rtt_sum": [
+    209525,
+    13226154910
+  ]
+}
